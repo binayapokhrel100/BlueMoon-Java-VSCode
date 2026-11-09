@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apartment Transfer | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-apartment-transfer.css}">
+</head>
+
+<body class="admin-app">
+    <div class="admin-layout">
+
+        <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="admin-breadcrumb">
+                    <a th:href="@{/admin}">Blue Moon Apartments</a>
+                    <span>›</span>
+                    <a th:href="@{/admin/tenants}">Tenant Management</a>
+                    <span>›</span>
+                    <strong>Apartment Transfer</strong>
+                </div>
+                <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="admin-content apartment-transfer-page">
+
+                <div class="admin-alert success"
+                     th:if="${successMessage != null}"
+                     th:text="${successMessage}"
+                     role="status"></div>
+
+                <div class="admin-alert error"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}"
+                     role="alert"></div>
+
+                <section class="tenant-page-heading">
+                    <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
+                    <h1>Tenant Management</h1>
+                    <p>Manage resident information, lease details, and apartment assignments.</p>
+                </section>
+
+                <section class="tenant-workflow">
+                    <label for="tenantWorkflow">Select Tenant Workflow</label>
+                    <select id="tenantWorkflow"
+                            name="tenantWorkflow"
+                            th:data-directory-url="@{/admin/tenants}"
+                            th:data-transfer-url="@{/admin/tenants/transfer}">
+                        <option value="directory">Resident Directory</option>
+                        <option value="transfer" selected>Apartment Transfer</option>
+                    </select>
+                </section>
+
+                <section class="tenant-stat-grid">
+                    <article class="tenant-stat-card">
+                        <span>Resident Accounts</span>
+                        <strong th:text="${residentAccounts}">0</strong>
+                        <small>All resident accounts</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-green">
+                        <span>Active Residents</span>
+                        <strong th:text="${activeResidents}">0</strong>
+                        <small>Accounts currently active</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-blue">
+                        <span>Residents with Active Lease</span>
+                        <strong th:text="${residentsWithActiveLease}">0</strong>
+                        <small>Eligible for apartment transfer</small>
+                    </article>
+                </section>
+
+                <section class="transfer-page-heading">
+                    <p class="admin-eyebrow">LEASE ADMINISTRATION</p>
+                    <h2>Apartment Transfer</h2>
+                    <p>Transfer a resident with an active lease to another vacant apartment.</p>
+                </section>
+
+                <div class="transfer-info-banner">
+                    The transfer takes effect today. The previous lease and payment history
+                    remain in the database. The new lease carries forward the current rent,
+                    security deposit, and expiration date.
+                </div>
+
+                <section class="admin-panel transfer-panel">
+                    <div th:if="${transferCandidates != null
+                                 and !#lists.isEmpty(transferCandidates)
+                                 and availableApartments != null
+                                 and !#lists.isEmpty(availableApartments)}">
+
+                        <form th:action="@{/admin/tenants/transfer}" method="post">
+                            <input type="hidden"
+                                   id="transferLeaseId"
+                                   name="leaseId"
+                                   th:value="${transferCandidates[0].leaseId}">
+
+                            <div class="transfer-section">
+                                <div class="transfer-section-heading">
+                                    <span class="transfer-step">01</span>
+                                    <div>
+                                        <h2>Current Resident</h2>
+                                        <p>Select the active resident lease to transfer.</p>
+                                    </div>
+                                </div>
+
+                                <div class="transfer-field">
+                                    <label for="residentSelector">Resident with active lease</label>
+                                    <select id="residentSelector">
+                                        <option th:each="candidate : ${transferCandidates}"
+                                                th:value="${candidate.leaseId}"
+                                                th:selected="${candidateStat.first}"
+                                                th:data-resident-id="${candidate.residentId}"
+                                                th:data-resident-name="${candidate.residentName}"
+                                                th:data-resident-email="${candidate.residentEmail}"
+                                                th:data-current-apartment-id="${candidate.currentApartmentId}"
+                                                th:data-current-unit="${candidate.currentUnitNumber}"
+                                                th:data-lease-start="${candidate.leaseStartDate}"
+                                                th:data-lease-end="${candidate.leaseEndDate}"
+                                                th:data-monthly-rent="${candidate.monthlyRent}"
+                                                th:data-security-deposit="${candidate.securityDeposit}"
+                                                th:text="|${candidate.residentName} · Unit ${candidate.currentUnitNumber}|">
+                                            Resident · Unit
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="transfer-details-card">
+                                    <div class="transfer-details-heading">
+                                        <div>
+                                            <span class="transfer-card-label">CURRENT LEASE</span>
+                                            <h3 id="currentResidentName"
+                                                th:text="${transferCandidates[0].residentName}">
+                                                Resident Name
+                                            </h3>
+                                        </div>
+                                        <span class="transfer-unit-badge"
+                                              id="currentUnitBadge"
+                                              th:text="|Unit ${transferCandidates[0].currentUnitNumber}|">
+                                            Unit A101
+                                        </span>
+                                    </div>
+
+                                    <div class="transfer-details-grid">
+                                        <div>
+                                            <span>Email</span>
+                                            <strong id="currentResidentEmail"
+                                                    th:text="${transferCandidates[0].residentEmail}">
+                                                resident@example.com
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Current apartment</span>
+                                            <strong id="currentUnitNumber"
+                                                    th:text="|Unit ${transferCandidates[0].currentUnitNumber}|">
+                                                Unit A101
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Lease start</span>
+                                            <strong id="currentLeaseStart"
+                                                    th:text="${#temporals.format(transferCandidates[0].leaseStartDate, 'MMM d, yyyy')}">
+                                                Jan 1, 2026
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Current expiration</span>
+                                            <strong id="currentLeaseEnd"
+                                                    th:text="${#temporals.format(transferCandidates[0].leaseEndDate, 'MMM d, yyyy')}">
+                                                Jan 1, 2027
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Monthly rent carried forward</span>
+                                            <strong id="currentMonthlyRent"
+                                                    th:text="|$${#numbers.formatDecimal(transferCandidates[0].monthlyRent, 1, 'COMMA', 2, 'POINT')}|">
+                                                $1,500.00
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Security deposit carried forward</span>
+                                            <strong id="currentSecurityDeposit"
+                                                    th:text="|$${#numbers.formatDecimal(transferCandidates[0].securityDeposit, 1, 'COMMA', 2, 'POINT')}|">
+                                                $500.00
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="transfer-section">
+                                <div class="transfer-section-heading">
+                                    <span class="transfer-step">02</span>
+                                    <div>
+                                        <h2>New Apartment</h2>
+                                        <p>Choose an available apartment for the resident.</p>
+                                    </div>
+                                </div>
+
+                                <div class="transfer-field">
+                                    <label for="apartmentSelector">Available apartment *</label>
+                                    <select id="apartmentSelector"
+                                            name="destinationApartmentId"
+                                            required>
+                                        <option th:each="apartment : ${availableApartments}"
+                                                th:value="${apartment.id}"
+                                                th:data-unit="${apartment.unitNumber}"
+                                                th:data-floor="${apartment.floor != null ? apartment.floor : '—'}"
+                                                th:data-bedrooms="${apartment.bedrooms}"
+                                                th:data-bathrooms="${apartment.bathrooms}"
+                                                th:data-square-feet="${apartment.squareFeet != null ? apartment.squareFeet : '—'}"
+                                                th:data-rent="${apartment.monthlyRent}"
+                                                th:text="|Unit ${apartment.unitNumber} · $${#numbers.formatDecimal(apartment.monthlyRent, 1, 'COMMA', 2, 'POINT')}/month listed rent|">
+                                            Unit · listed rent
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="transfer-details-card new-apartment-card">
+                                    <div class="transfer-details-heading">
+                                        <div>
+                                            <span class="transfer-card-label">DESTINATION</span>
+                                            <h3 id="newApartmentUnit"
+                                                th:text="|Unit ${availableApartments[0].unitNumber}|">
+                                                Unit A102
+                                            </h3>
+                                        </div>
+                                        <span class="transfer-vacant-badge">Available</span>
+                                    </div>
+
+                                    <div class="transfer-details-grid">
+                                        <div>
+                                            <span>Floor</span>
+                                            <strong id="newApartmentFloor"
+                                                    th:text="${availableApartments[0].floor != null ? availableApartments[0].floor : '—'}">
+                                                1
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Bedrooms</span>
+                                            <strong id="newApartmentBedrooms"
+                                                    th:text="${availableApartments[0].bedrooms}">
+                                                1
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Bathrooms</span>
+                                            <strong id="newApartmentBathrooms"
+                                                    th:text="${availableApartments[0].bathrooms}">
+                                                1
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Square feet</span>
+                                            <strong id="newApartmentSquareFeet"
+                                                    th:text="${availableApartments[0].squareFeet != null ? availableApartments[0].squareFeet : '—'}">
+                                                750
+                                            </strong>
+                                        </div>
+                                        <div>
+                                            <span>Listed apartment rent</span>
+                                            <strong id="newApartmentRent"
+                                                    th:text="|$${#numbers.formatDecimal(availableApartments[0].monthlyRent, 1, 'COMMA', 2, 'POINT')}|">
+                                                $1,000.00
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="rentDifferenceNotice"
+                                     class="transfer-rent-notice"
+                                     hidden>
+                                    The new apartment’s listed rent differs from the current
+                                    lease rent. This transfer carries forward
+                                    <strong id="carriedRentNotice">$0.00</strong>.
+                                    A rent change is not included in this workflow.
+                                </div>
+                            </div>
+
+                            <div class="transfer-summary-section">
+                                <div class="transfer-section-heading">
+                                    <span class="transfer-step">03</span>
+                                    <div>
+                                        <h2>Transfer Summary</h2>
+                                        <p>Review the assignment and lease terms before confirming.</p>
+                                    </div>
+                                </div>
+
+                                <div class="transfer-summary-card">
+                                    <div>
+                                        <span>Resident</span>
+                                        <strong id="summaryResident">Resident Name</strong>
+                                    </div>
+                                    <div>
+                                        <span>From</span>
+                                        <strong id="summaryFromUnit">Unit A101</strong>
+                                    </div>
+                                    <div>
+                                        <span>To</span>
+                                        <strong id="summaryToUnit">Unit A102</strong>
+                                    </div>
+                                    <div>
+                                        <span>Effective date</span>
+                                        <strong id="summaryTransferDate">Today</strong>
+                                    </div>
+                                    <div>
+                                        <span>Lease expiration remains</span>
+                                        <strong id="summaryLeaseEnd">Jan 1, 2027</strong>
+                                    </div>
+                                    <div>
+                                        <span>Rent carried forward</span>
+                                        <strong id="summaryRent">$1,500.00</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="transfer-form-card">
+                                <div class="transfer-field">
+                                    <label for="transferReason">Reason for apartment transfer *</label>
+                                    <textarea id="transferReason"
+                                              name="reason"
+                                              rows="4"
+                                              maxlength="1000"
+                                              required
+                                              placeholder="Example: Resident requested a transfer due to a maintenance issue. The apartment assignment was approved by management."></textarea>
+                                    <small>Enter a clear reason for the transfer history.</small>
+                                </div>
+
+                                <label class="transfer-confirmation">
+                                    <input type="checkbox"
+                                           name="confirmTransfer"
+                                           value="true"
+                                           required>
+                                    <span>
+                                        I confirm this transfer is authorized, effective today,
+                                        and the existing rent, deposit, and lease expiration will
+                                        carry forward.
+                                    </span>
+                                </label>
+
+                                <button class="button primary transfer-submit" type="submit">
+                                    Confirm Apartment Transfer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="transfer-empty-state"
+                         th:if="${transferCandidates == null
+                                 or #lists.isEmpty(transferCandidates)
+                                 or availableApartments == null
+                                 or #lists.isEmpty(availableApartments)}">
+                        <strong th:if="${transferCandidates == null
+                                        or #lists.isEmpty(transferCandidates)}">
+                            No active resident leases are available to transfer.
+                        </strong>
+                        <strong th:if="${transferCandidates != null
+                                        and !#lists.isEmpty(transferCandidates)
+                                        and (availableApartments == null
+                                        or #lists.isEmpty(availableApartments))}">
+                            There are no vacant apartments available.
+                        </strong>
+                        <p>
+                            An apartment transfer requires an active resident lease and a
+                            vacant destination apartment.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="admin-panel transfer-history-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <h2>Apartment Transfer History</h2>
+                            <p>Recent apartment assignment changes.</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-table-wrap"
+                         th:if="${transferHistory != null and !#lists.isEmpty(transferHistory)}">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Resident</th>
+                                    <th>Previous apartment</th>
+                                    <th>New apartment</th>
+                                    <th>Transfer date</th>
+                                    <th>Lease expiration</th>
+                                    <th>Rent carried forward</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="entry : ${transferHistory}">
+                                    <td th:text="${entry.residentName}">Resident Name</td>
+                                    <td th:text="|Unit ${entry.previousUnitNumber}|">Unit A101</td>
+                                    <td th:text="|Unit ${entry.newUnitNumber}|">Unit A102</td>
+                                    <td th:text="${#temporals.format(entry.transferDate, 'MMM d, yyyy')}">
+                                        Nov 7, 2026
+                                    </td>
+                                    <td th:text="${#temporals.format(entry.leaseEndDate, 'MMM d, yyyy')}">
+                                        Nov 7, 2027
+                                    </td>
+                                    <td th:text="|$${#numbers.formatDecimal(entry.monthlyRent, 1, 'COMMA', 2, 'POINT')}|">
+                                        $1,500.00
+                                    </td>
+                                    <td class="transfer-history-reason" th:text="${entry.reason}">
+                                        Transfer reason
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="admin-empty"
+                       th:if="${transferHistory == null or #lists.isEmpty(transferHistory)}">
+                        No apartment transfers have been recorded yet.
+                    </p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const workflow = document.getElementById("tenantWorkflow");
+
+            if (workflow) {
+                workflow.addEventListener("change", () => {
+                    if (workflow.value === "directory") {
+                        window.location.href = workflow.dataset.directoryUrl;
+                    }
+
+                    if (workflow.value === "transfer") {
+                        window.location.href = workflow.dataset.transferUrl;
+                    }
+                });
+            }
+
+            const residentSelector = document.getElementById("residentSelector");
+            const apartmentSelector = document.getElementById("apartmentSelector");
+
+            if (!residentSelector || !apartmentSelector) {
+                return;
+            }
+
+            const money = value => {
+                const amount = Number(value);
+                return Number.isFinite(amount)
+                    ? new Intl.NumberFormat("en-US", {
+                        style: "currency",
+                        currency: "USD"
+                    }).format(amount)
+                    : "—";
+            };
+
+            const prettyDate = value => {
+                if (!value) {
+                    return "—";
+                }
+
+                return new Intl.DateTimeFormat("en-US", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric"
+                }).format(new Date(`${value}T12:00:00`));
+            };
+
+            const today = new Intl.DateTimeFormat("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }).format(new Date());
+
+            function updateTransferSummary() {
+                const resident = residentSelector.selectedOptions[0];
+                const apartment = apartmentSelector.selectedOptions[0];
+
+                if (!resident || !apartment) {
+                    return;
+                }
+
+                const residentData = resident.dataset;
+                const apartmentData = apartment.dataset;
+                const currentRent = Number(residentData.monthlyRent);
+                const listedRent = Number(apartmentData.rent);
+
+                document.getElementById("transferLeaseId").value = resident.value;
+
+                document.getElementById("currentResidentName").textContent =
+                    residentData.residentName || "Resident";
+                document.getElementById("currentResidentEmail").textContent =
+                    residentData.residentEmail || "—";
+                document.getElementById("currentUnitBadge").textContent =
+                    `Unit ${residentData.currentUnit || "—"}`;
+                document.getElementById("currentUnitNumber").textContent =
+                    `Unit ${residentData.currentUnit || "—"}`;
+                document.getElementById("currentLeaseStart").textContent =
+                    prettyDate(residentData.leaseStart);
+                document.getElementById("currentLeaseEnd").textContent =
+                    prettyDate(residentData.leaseEnd);
+                document.getElementById("currentMonthlyRent").textContent =
+                    money(residentData.monthlyRent);
+                document.getElementById("currentSecurityDeposit").textContent =
+                    money(residentData.securityDeposit);
+
+                document.getElementById("newApartmentUnit").textContent =
+                    `Unit ${apartmentData.unit || "—"}`;
+                document.getElementById("newApartmentFloor").textContent =
+                    apartmentData.floor || "—";
+                document.getElementById("newApartmentBedrooms").textContent =
+                    apartmentData.bedrooms || "—";
+                document.getElementById("newApartmentBathrooms").textContent =
+                    apartmentData.bathrooms || "—";
+                document.getElementById("newApartmentSquareFeet").textContent =
+                    apartmentData.squareFeet || "—";
+                document.getElementById("newApartmentRent").textContent =
+                    money(apartmentData.rent);
+
+                document.getElementById("summaryResident").textContent =
+                    residentData.residentName || "Resident";
+                document.getElementById("summaryFromUnit").textContent =
+                    `Unit ${residentData.currentUnit || "—"}`;
+                document.getElementById("summaryToUnit").textContent =
+                    `Unit ${apartmentData.unit || "—"}`;
+                document.getElementById("summaryTransferDate").textContent = today;
+                document.getElementById("summaryLeaseEnd").textContent =
+                    prettyDate(residentData.leaseEnd);
+                document.getElementById("summaryRent").textContent =
+                    money(residentData.monthlyRent);
+
+                const rentNotice = document.getElementById("rentDifferenceNotice");
+                const rentDiffers =
+                    Number.isFinite(currentRent)
+                    && Number.isFinite(listedRent)
+                    && Math.abs(currentRent - listedRent) >= 0.01;
+
+                rentNotice.hidden = !rentDiffers;
+
+                if (rentDiffers) {
+                    document.getElementById("carriedRentNotice").textContent =
+                        money(residentData.monthlyRent);
+                }
+            }
+
+            residentSelector.addEventListener("change", updateTransferSummary);
+            apartmentSelector.addEventListener("change", updateTransferSummary);
+            updateTransferSummary();
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tenant History | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-tenant-history.css}">
+</head>
+
+<body class="admin-app">
+    <div class="admin-layout">
+
+        <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="admin-breadcrumb">
+                    <a th:href="@{/admin}">Blue Moon Apartments</a>
+                    <span>›</span>
+                    <a th:href="@{/admin/tenants}">Tenant Management</a>
+                    <span>›</span>
+                    <strong>Tenant History</strong>
+                </div>
+                <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="admin-content tenant-history-page">
+
+                <section class="tenant-page-heading">
+                    <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
+                    <h1>Tenant Management</h1>
+                    <p>Manage resident information, lease details, and apartment assignments.</p>
+                </section>
+
+                <section class="tenant-workflow">
+                    <label for="tenantWorkflow">Select Tenant Workflow</label>
+                    <select id="tenantWorkflow"
+                            th:data-directory-url="@{/admin/tenants}"
+                            th:data-history-url="@{/admin/tenants/history}">
+                        <option value="directory">Resident Directory</option>
+                        <option value="history" selected>Tenant History</option>
+                    </select>
+                </section>
+
+                <section class="tenant-stat-grid" aria-label="Tenant summary">
+                    <article class="tenant-stat-card">
+                        <span>Resident Accounts</span>
+                        <strong th:text="${residentAccounts}">0</strong>
+                        <small>Active and archived accounts</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-green">
+                        <span>Active Residents</span>
+                        <strong th:text="${activeResidents}">0</strong>
+                        <small>Accounts currently active</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-blue">
+                        <span>Residents with Active Lease</span>
+                        <strong th:text="${residentsWithActiveLease}">0</strong>
+                        <small>Current lease records</small>
+                    </article>
+                </section>
+
+                <section class="history-heading">
+                    <p class="admin-eyebrow">READ-ONLY RECORDS</p>
+                    <h2>Unified Tenant History &amp; Reporting</h2>
+                    <p>
+                        Review resident records, including archived accounts. Downloads may contain
+                        personal and financial information; handle them securely.
+                    </p>
+                </section>
+
+                <section class="history-resident-picker">
+                    <label for="residentPicker">Select resident (active or archived)</label>
+                    <select id="residentPicker" name="residentId">
+                        <option th:if="${historyResidents == null or #lists.isEmpty(historyResidents)}"
+                                value="">
+                            No resident accounts found
+                        </option>
+
+                        <option th:each="resident : ${historyResidents}"
+                                th:value="${resident.id}"
+                                th:selected="${selectedResidentId != null
+                                    and resident.id == selectedResidentId}"
+                                th:text="|${resident.fullName()} · ${resident.email} · ${resident.active ? 'Active' : 'Archived'}|">
+                            Resident Name · resident@example.com · Active
+                        </option>
+                    </select>
+                </section>
+
+                <section class="history-profile-card"
+                         th:if="${selectedResident != null}">
+                    <div class="history-profile-heading">
+                        <div class="history-avatar"
+                             th:text="${#strings.substring(selectedResident.firstName, 0, 1)
+                                 + #strings.substring(selectedResident.lastName, 0, 1)}">
+                            BM
+                        </div>
+                        <div>
+                            <h2 th:text="${selectedResident.fullName()}">Resident Name</h2>
+                            <span class="history-account-badge"
+                                  th:classappend="${selectedResident.active
+                                      ? ' is-active'
+                                      : ' is-archived'}"
+                                  th:text="${selectedResident.active ? 'Active account' : 'Archived account'}">
+                                Active account
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="history-profile-grid">
+                        <div>
+                            <span>Email</span>
+                            <a th:href="|mailto:${selectedResident.email}|"
+                               th:text="${selectedResident.email}">
+                                resident@example.com
+                            </a>
+                        </div>
+                        <div>
+                            <span>Phone</span>
+                            <strong th:text="${selectedResident.phone != null
+                                ? selectedResident.phone : 'Not provided'}">
+                                Not provided
+                            </strong>
+                        </div>
+                        <div>
+                            <span>Current apartment</span>
+                            <strong th:text="${selectedResident.unitNumber != null
+                                ? 'Unit ' + selectedResident.unitNumber : 'Not assigned'}">
+                                Not assigned
+                            </strong>
+                        </div>
+                        <div>
+                            <span>Resident ID</span>
+                            <strong th:text="${selectedResident.id}">0</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="history-metric-grid"
+                         th:if="${selectedResident != null}">
+                    <article class="history-metric-card">
+                        <span>Leases</span>
+                        <strong th:text="${leaseCount}">0</strong>
+                    </article>
+                    <article class="history-metric-card">
+                        <span>Transfers</span>
+                        <strong th:text="${transferCount}">0</strong>
+                    </article>
+                    <article class="history-metric-card">
+                        <span>Rent Payments</span>
+                        <strong th:text="${rentPaymentCount}">0</strong>
+                    </article>
+                    <article class="history-metric-card">
+                        <span>Maintenance</span>
+                        <strong th:text="${maintenanceCount}">0</strong>
+                    </article>
+                    <article class="history-metric-card">
+                        <span>Inspections</span>
+                        <strong th:text="${inspectionCount}">0</strong>
+                    </article>
+                    <article class="history-metric-card">
+                        <span>Deposit Settlements</span>
+                        <strong th:text="${settlementCount}">0</strong>
+                    </article>
+                    <article class="history-metric-card history-payment-total">
+                        <span>Confirmed Payments Recorded</span>
+                        <strong th:text="|$${#numbers.formatDecimal(
+                            confirmedPaymentsTotal, 1, 'COMMA', 2, 'POINT')}|">
+                            $0.00
+                        </strong>
+                    </article>
+                </section>
+
+                <p class="history-disclaimer"
+                   th:if="${selectedResident != null}">
+                    Confirmed payment totals represent recorded payment statuses. They are not an
+                    outstanding balance or a reconciliation against bank records.
+                </p>
+
+                <section class="history-timeline-section"
+                         th:if="${selectedResident != null}">
+                    <div class="history-section-heading">
+                        <div>
+                            <p class="admin-eyebrow">ACTIVITY</p>
+                            <h2>Chronological Activity Timeline</h2>
+                        </div>
+                    </div>
+
+                    <form class="history-filter-form"
+                          th:action="@{/admin/tenants/history}"
+                          method="get">
+                        <input type="hidden"
+                               name="residentId"
+                               th:value="${selectedResident.id}">
+
+                        <div class="history-filter-category">
+                            <label for="eventCategory">Event category</label>
+                            <select id="eventCategory" name="category">
+                                <option value="all"
+                                        th:selected="${eventCategory == null
+                                            or eventCategory == 'all'}">
+                                    All categories
+                                </option>
+                                <option th:each="categoryOption : ${eventCategories}"
+                                        th:value="${categoryOption}"
+                                        th:text="${categoryOption}"
+                                        th:selected="${eventCategory == categoryOption}">
+                                    Lease
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="history-filter-search">
+                            <label for="activitySearch">Search activity</label>
+                            <input id="activitySearch"
+                                   name="search"
+                                   type="search"
+                                   placeholder="Search events and details"
+                                   th:value="${searchActivity}">
+                        </div>
+
+                        <button class="button primary" type="submit">Apply filters</button>
+                    </form>
+
+                    <div class="history-results-line">
+                        <span th:text="|Showing ${matchingEventCount} of ${totalEventCount} events · newest first|">
+                            Showing 0 of 0 events · newest first
+                        </span>
+                    </div>
+
+                    <div class="history-table-wrap"
+                         th:if="${historyEvents != null and !#lists.isEmpty(historyEvents)}">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Event</th>
+                                    <th>Details</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="event : ${historyEvents}">
+                                    <td class="history-date"
+                                        th:text="${event.eventAt != null
+                                            ? #temporals.format(event.eventAt, 'yyyy-MM-dd HH:mm:ss')
+                                            : '—'}">
+                                        2026-11-07 10:00:00
+                                    </td>
+                                    <td>
+                                        <span class="history-category"
+                                              th:text="${event.category}">
+                                            Lease
+                                        </span>
+                                    </td>
+                                    <td th:text="${event.eventName}">Lease created</td>
+                                    <td class="history-event-details"
+                                        th:text="${event.details}">Lease details</td>
+                                    <td class="history-event-amount"
+                                        th:text="${event.amount != null
+                                            ? '$' + #numbers.formatDecimal(
+                                                event.amount, 1, 'COMMA', 2, 'POINT')
+                                            : '—'}">
+                                        —
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="history-empty-state"
+                         th:if="${historyEvents == null or #lists.isEmpty(historyEvents)}">
+                        <strong>No activity matches this resident and filter.</strong>
+                        <p>Try another category or search term.</p>
+                    </div>
+
+                    <div class="history-download-actions"
+                         th:if="${selectedResident != null}">
+                        <a class="button secondary"
+                           th:href="@{/admin/tenants/history/export.csv(
+                               residentId=${selectedResident.id},
+                               category=${eventCategory},
+                               search=${searchActivity})}">
+                            Download Filtered Activity CSV
+                        </a>
+
+                        <a class="button secondary"
+                           th:href="@{/admin/tenants/history/export.zip(
+                               residentId=${selectedResident.id})}">
+                            Download Complete History (ZIP)
+                        </a>
+                    </div>
+                </section>
+
+                <section class="history-detail-section"
+                         th:if="${selectedResident != null}">
+                    <div class="history-section-heading">
+                        <div>
+                            <p class="admin-eyebrow">FULL RECORD</p>
+                            <h2>Detailed Records</h2>
+                        </div>
+                    </div>
+
+                    <details class="history-details" open>
+                        <summary th:text="|All Activity Records (${totalEventCount})|">
+                            All Activity Records (0)
+                        </summary>
+
+                        <div class="history-table-wrap"
+                             th:if="${allHistoryEvents != null
+                                 and !#lists.isEmpty(allHistoryEvents)}">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Category</th>
+                                        <th>Event</th>
+                                        <th>Details</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="event : ${allHistoryEvents}">
+                                        <td th:text="${event.eventAt != null
+                                            ? #temporals.format(event.eventAt, 'yyyy-MM-dd HH:mm:ss')
+                                            : '—'}">
+                                            2026-11-07
+                                        </td>
+                                        <td th:text="${event.category}">Lease</td>
+                                        <td th:text="${event.eventName}">Lease created</td>
+                                        <td th:text="${event.details}">Lease details</td>
+                                        <td th:text="${event.amount != null
+                                            ? '$' + #numbers.formatDecimal(
+                                                event.amount, 1, 'COMMA', 2, 'POINT')
+                                            : '—'}">
+                                            —
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p class="history-empty-state"
+                           th:if="${allHistoryEvents == null
+                               or #lists.isEmpty(allHistoryEvents)}">
+                            No detailed history records are available for this resident.
+                        </p>
+                    </details>
+                </section>
+
+                <div class="history-no-residents"
+                     th:if="${historyResidents == null or #lists.isEmpty(historyResidents)}">
+                    <strong>No resident accounts were found.</strong>
+                    <p>Resident history will appear here after resident accounts are created.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const workflow = document.getElementById("tenantWorkflow");
+            const residentPicker = document.getElementById("residentPicker");
+
+            if (workflow) {
+                workflow.addEventListener("change", () => {
+                    if (workflow.value === "directory") {
+                        window.location.href = workflow.dataset.directoryUrl;
+                    } else if (workflow.value === "history") {
+                        window.location.href = workflow.dataset.historyUrl;
+                    }
+                });
+            }
+
+            if (residentPicker) {
+                residentPicker.addEventListener("change", () => {
+                    const residentId = residentPicker.value;
+
+                    if (residentId) {
+                        window.location.href =
+                            `/admin/tenants/history?residentId=${encodeURIComponent(residentId)}`;
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

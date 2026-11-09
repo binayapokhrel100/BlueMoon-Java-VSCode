@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resident Login | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body class="auth-page">
+<main class="resident-login-layout">
+    <section class="auth-visual">
+        <div class="auth-brand">
+            <span class="moon-mark">☾</span>
+            <span><strong>Blue Moon</strong><small>Resident Portal</small></span>
+        </div>
+
+        <div class="auth-intro">
+            <p class="auth-kicker">RESIDENT LOGIN</p>
+            <h1>Your home,<br>at your fingertips.</h1>
+            <p>Pay rent, submit maintenance requests, and stay informed about your community — all from one place.</p>
+
+            <div class="auth-features">
+                <span>🏠 &nbsp;Rent Payments</span>
+                <span>🔧 &nbsp;Maintenance</span>
+                <span>📢 &nbsp;Announcements</span>
+                <span>☾ &nbsp;Blue Moon Assistant</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="resident-auth-content">
+            <a class="auth-back" th:href="@{/}">← Back</a>
+            <p class="auth-label">♙ &nbsp; RESIDENT LOGIN</p>
+            <h2>Welcome back</h2>
+            <p class="auth-description">Sign in to your Blue Moon resident account</p>
+
+            <p class="auth-error" th:if="${error}" th:text="${error}"></p>
+
+            <form class="auth-form" th:action="@{/login}" method="post">
+                <label for="email">Email Address <span>*</span></label>
+                <input id="email"
+                       name="email"
+                       type="email"
+                       autocomplete="username"
+                       placeholder="name@example.com"
+                       th:value="${email}"
+                       required>
+
+                <label for="password">Password <span>*</span></label>
+                <input id="password"
+                       name="password"
+                       type="password"
+                       autocomplete="current-password"
+                       placeholder="Enter your password"
+                       required>
+
+                <label class="remember-option">
+                    <input type="checkbox" disabled>
+                    <span>Remember me (coming soon)</span>
+                </label>
+
+                <button type="submit">Sign In</button>
+            </form>
+
+            <a class="auth-text-link" th:href="@{/forgot-password}">Forgot password?</a>
+
+            <div class="auth-divider"><span>New resident?</span></div>
+            <a class="auth-text-link activate-link" th:href="@{/activate-account}">
+                Activate your account
+            </a>
+
+            <div class="security-note">
+                ◇ Your account is protected by password authentication.
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

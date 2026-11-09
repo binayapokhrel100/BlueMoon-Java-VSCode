@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+</head>
+<body class="resident-app">
+<div class="resident-layout">
+
+    <div th:replace="~{fragments/resident-sidebar :: sidebar('profile')}"></div>
+
+    <main class="resident-main">
+        <header class="resident-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/resident}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>My Profile</strong>
+            </div>
+            <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="resident-content profile-page-content">
+            <h1>My Profile</h1>
+
+            <section class="profile-card">
+                <div class="profile-card-heading">
+                    <div class="profile-avatar"
+                         th:text="${userName != null and !#strings.isEmpty(userName) ? #strings.substring(userName, 0, 1) : 'R'}">R</div>
+                    <div>
+                        <h2 th:text="${userName}">Resident</h2>
+                        <p>
+                            <span th:text="${apartment != null ? 'Apt ' + apartment.unitNumber : 'Apartment not assigned'}">
+                                Apt A101
+                            </span>
+                            <span class="profile-separator">·</span>
+                            <span class="profile-status">Resident account</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="profile-details-grid">
+                    <section class="profile-detail-section">
+                        <h3>ADDITIONAL CONTACT INFORMATION</h3>
+
+                        <div th:if="${profile != null}" class="profile-detail-list">
+                            <div class="profile-detail-row">
+                                <span class="profile-detail-icon">✉</span>
+                                <div>
+                                    <small>Alternate email</small>
+                                    <strong th:text="${profile.secondaryEmail != null and !#strings.isEmpty(profile.secondaryEmail) ? profile.secondaryEmail : 'Not provided'}">
+                                        Not provided
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="profile-detail-row">
+                                <span class="profile-detail-icon">☎</span>
+                                <div>
+                                    <small>Alternate phone</small>
+                                    <strong th:text="${profile.secondaryPhone != null and !#strings.isEmpty(profile.secondaryPhone) ? profile.secondaryPhone : 'Not provided'}">
+                                        Not provided
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="profile-detail-row">
+                                <span class="profile-detail-icon">♙</span>
+                                <div>
+                                    <small>Emergency contact</small>
+                                    <strong th:text="${profile.emergencyContactName != null and !#strings.isEmpty(profile.emergencyContactName) ? profile.emergencyContactName : 'Not provided'}">
+                                        Not provided
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="profile-detail-row">
+                                <span class="profile-detail-icon">☎</span>
+                                <div>
+                                    <small>Emergency contact phone</small>
+                                    <strong th:text="${profile.emergencyContactPhone != null and !#strings.isEmpty(profile.emergencyContactPhone) ? profile.emergencyContactPhone : 'Not provided'}">
+                                        Not provided
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="profile-detail-row">
+                                <span class="profile-detail-icon">◎</span>
+                                <div>
+                                    <small>Preferred contact method</small>
+                                    <strong th:text="${profile.preferredContactMethod}">Email</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="profile-empty-message" th:if="${profile == null}">
+                            No additional contact information is on file.
+                        </p>
+                    </section>
+
+                    <section class="profile-detail-section">
+                        <h3>LEASE INFORMATION</h3>
+
+                        <div class="profile-lease-list" th:if="${lease != null}">
+                            <div class="profile-lease-row">
+                                <span>Apartment</span>
+                                <strong th:text="${apartment != null ? 'Apt ' + apartment.unitNumber : 'Not assigned'}">
+                                    Apt A101
+                                </strong>
+                            </div>
+
+                            <div class="profile-lease-row">
+                                <span>Lease ID</span>
+                                <strong th:text="${lease.id}">—</strong>
+                            </div>
+
+                            <div class="profile-lease-row">
+                                <span>Lease start</span>
+                                <strong th:text="${lease.startDate}">—</strong>
+                            </div>
+
+                            <div class="profile-lease-row">
+                                <span>Lease end</span>
+                                <strong th:text="${lease.endDate}">—</strong>
+                            </div>
+
+                            <div class="profile-lease-row">
+                                <span>Monthly rent</span>
+                                <strong th:text="|$${#numbers.formatDecimal(lease.monthlyRent, 1, 2)}|">
+                                    $0.00
+                                </strong>
+                            </div>
+
+                            <div class="profile-lease-row">
+                                <span>Lease status</span>
+                                <strong class="profile-status"
+                                        th:text="${lease.status}">Active</strong>
+                            </div>
+                        </div>
+
+                        <p class="profile-empty-message" th:if="${lease == null}">
+                            No active lease information is available.
+                        </p>
+                    </section>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

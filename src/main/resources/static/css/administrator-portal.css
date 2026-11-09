@@ -1,0 +1,169 @@
+.administrator-content {
+    display: grid;
+    gap: 24px;
+}
+
+.administrator-heading h1 {
+    margin: 0 0 8px;
+    color: #172b4d;
+}
+
+.administrator-heading > p:last-child {
+    margin: 0;
+    color: #627b9e;
+}
+
+.administrator-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.administrator-card {
+    display: grid;
+    grid-template-columns: 48px 1fr 20px;
+    align-items: center;
+    gap: 16px;
+    min-height: 108px;
+    padding: 22px;
+    border: 1px solid #d6e2f2;
+    border-radius: 16px;
+    color: #1b3154;
+    background: #fff;
+    text-decoration: none;
+    box-shadow: 0 5px 18px rgb(18 45 78 / 5%);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.administrator-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgb(18 45 78 / 10%);
+}
+
+.administrator-card-icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border-radius: 13px;
+    color: #20569a;
+    background: #eaf2ff;
+    font-size: 1.25rem;
+}
+
+.administrator-card strong,
+.administrator-card small {
+    display: block;
+}
+
+.administrator-card strong {
+    margin-bottom: 6px;
+    font-size: 1rem;
+}
+
+.administrator-card small {
+    color: #6d83a2;
+    line-height: 1.45;
+}
+
+.administrator-card-arrow {
+    color: #7b91ad;
+    font-size: 1.5rem;
+}
+
+.resident-search-panel {
+    padding: 24px;
+    border: 1px solid #d6e2f2;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.resident-search-form label {
+    display: block;
+    margin-bottom: 8px;
+    color: #425d80;
+    font-weight: 700;
+}
+
+.resident-search-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.resident-search-controls input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #d0dced;
+    border-radius: 9px;
+    font: inherit;
+}
+
+.resident-result-count {
+    margin: 20px 0 12px;
+    color: #627b9e;
+    font-size: 0.9rem;
+}
+
+.resident-search-table-wrap {
+    overflow-x: auto;
+}
+
+.resident-search-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.resident-search-table th,
+.resident-search-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e5edf6;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.resident-search-table th {
+    color: #7086a5;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+}
+
+.resident-search-table td {
+    color: #243b5d;
+    font-size: 0.9rem;
+}
+
+.resident-empty-state {
+    padding: 34px 16px;
+    border: 1px dashed #cbd9eb;
+    border-radius: 12px;
+    color: #607999;
+    text-align: center;
+}
+
+.resident-empty-state strong {
+    color: #263d5e;
+}
+
+.administrator-readonly-note {
+    margin: 18px 0 0;
+    padding: 13px 15px;
+    border-radius: 10px;
+    color: #315e91;
+    background: #eef6ff;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+    .administrator-card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .resident-search-controls {
+        flex-wrap: wrap;
+    }
+
+    .resident-search-controls input {
+        flex-basis: 100%;
+    }
+}

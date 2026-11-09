@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payments | Blue Moon Apartments</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+</head>
+
+<body class="resident-app payments-page"
+      th:attr="data-demo-rent=${lease != null ? lease.monthlyRent : 0}">
+<div class="resident-layout">
+    <div th:replace="~{fragments/resident-sidebar :: sidebar('payments')}"></div>
+
+    <main class="resident-main">
+        <header class="resident-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/resident}">⌂ &nbsp;Blue Moon Apartments</a>
+                <span>·</span>
+                <strong>Payments</strong>
+            </div>
+            <a class="payment-bell"
+               th:href="@{/resident/notifications}"
+               aria-label="View notifications">♧</a>
+        </header>
+
+        <div class="resident-content payments-content">
+            <div class="payments-heading">
+                <h1>Payments</h1>
+                <button class="make-payment-button"
+                        id="openPaymentButton"
+                        type="button">
+                    ▤ &nbsp; Make Payment
+                </button>
+            </div>
+
+            <section class="payment-summary-cards" aria-label="Payment summary">
+                <article class="payment-summary-card balance-card">
+                    <span class="payment-summary-icon">▤</span>
+                    <div>
+                        <small>MONTHLY RENT</small>
+                        <strong th:if="${lease != null}"
+                                th:text="|$${#numbers.formatDecimal(lease.monthlyRent, 1, 2)}|">
+                            $1,250.00
+                        </strong>
+                        <strong th:if="${lease == null}">—</strong>
+                        <span th:if="${lease != null}">As listed on your lease</span>
+                        <span th:if="${lease == null}">No active lease found</span>
+                    </div>
+                </article>
+
+                <article class="payment-summary-card last-payment-card">
+                    <span class="payment-summary-icon">✓</span>
+                    <div>
+                        <small>LAST PAYMENT</small>
+                        <strong th:if="${payments != null and !#lists.isEmpty(payments)}"
+                                th:text="|$${#numbers.formatDecimal(payments[0].amount, 1, 2)}|">
+                            $1,250.00
+                        </strong>
+                        <strong th:if="${payments == null or #lists.isEmpty(payments)}">—</strong>
+                        <span th:if="${payments != null and !#lists.isEmpty(payments)}"
+                              th:text="${payments[0].paymentMonth}">
+                            Payment month
+                        </span>
+                        <span th:if="${payments == null or #lists.isEmpty(payments)}">
+                            No payment recorded
+                        </span>
+                    </div>
+                </article>
+
+                <article class="payment-summary-card payment-status-card">
+                    <span class="payment-summary-icon">⌁</span>
+                    <div>
+                        <small>PAYMENT STATUS</small>
+                        <strong th:if="${payments != null and !#lists.isEmpty(payments)}"
+                                th:text="${payments[0].status == 'demo_confirmed'
+                                    ? 'Demo confirmed'
+                                    : payments[0].status}">
+                            Confirmed
+                        </strong>
+                        <strong th:if="${payments == null or #lists.isEmpty(payments)}">
+                            No record
+                        </strong>
+                        <span>Demo payments are saved to your account history</span>
+                    </div>
+                </article>
+            </section>
+
+            <section class="payments-panel">
+                <div class="payments-panel-heading">
+                    <h2>Saved Payment Methods</h2>
+                    <button class="add-method-button"
+                            id="openAddMethodButton"
+                            type="button">
+                        ＋ &nbsp; Add Method
+                    </button>
+                </div>
+
+                <div class="payment-method-empty" id="paymentMethodEmpty">
+                    <span class="method-icon">▤</span>
+                    <div>
+                        <strong>No saved payment methods</strong>
+                        <p>Saved demo cards will appear here after you add one.</p>
+                    </div>
+                </div>
+
+                <div id="savedPaymentMethods" aria-live="polite"></div>
+                <p class="demo-form-error" id="methodPageError" role="alert"></p>
+            </section>
+
+            <section class="payments-panel autopay-panel">
+                <div>
+                    <h2>Automatic Payments</h2>
+                    <p id="autopayDescription">Loading demo autopay setting…</p>
+                    <p class="autopay-demo-note" id="autopayDemoNote">
+                        This is a saved demo preference. No automatic charge will run.
+                    </p>
+                </div>
+                <label class="autopay-toggle" aria-label="Toggle demo automatic payments">
+                    <input type="checkbox" id="autopayCheckbox">
+                    <span></span>
+                </label>
+            </section>
+
+            <section class="payments-panel history-panel">
+                <div class="payments-panel-heading">
+                    <h2>Payment History</h2>
+                    <span class="history-count"
+                          th:text="${payments != null
+                              ? #lists.size(payments) + ' records'
+                              : '0 records'}">
+                        0 records
+                    </span>
+                </div>
+
+                <div class="payment-history-scroll"
+                     th:if="${payments != null and !#lists.isEmpty(payments)}">
+                    <table class="payment-history-table">
+                        <thead>
+                        <tr>
+                            <th>DATE</th>
+                            <th>AMOUNT</th>
+                            <th>METHOD</th>
+                            <th>STATUS</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="payment : ${payments}">
+                            <td th:text="${payment.paymentMonth}">2026-09-01</td>
+                            <td class="payment-amount"
+                                th:text="|$${#numbers.formatDecimal(payment.amount, 1, 2)}|">
+                                $1,250.00
+                            </td>
+                            <td class="payment-method-cell"
+                                th:text="${payment.paymentMethod}">
+                                Credit Card
+                            </td>
+                            <td>
+                                <span class="payment-table-status"
+                                      th:text="${payment.status == 'demo_confirmed'
+                                          ? 'Demo confirmed'
+                                          : payment.status}"
+                                      th:classappend="${#strings.toLowerCase(payment.status) == 'confirmed'
+                                          or #strings.toLowerCase(payment.status) == 'demo_confirmed'
+                                          ? ' paid-status'
+                                          : ' other-status'}">
+                                    Confirmed
+                                </span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="payment-history-empty"
+                     th:if="${payments == null or #lists.isEmpty(payments)}">
+                    <span>▤</span>
+                    <strong>No payments yet</strong>
+                    <p>Your simulated payment records will appear here after they are saved.</p>
+                </div>
+            </section>
+
+            <p class="payment-demo-notice">
+                Demo only: simulated charges are saved in the database as demo records. No card is charged.
+                The app saves only card brand, last four digits, and expiration date.
+            </p>
+        </div>
+    </main>
+</div>
+
+<!-- Add a card dialog. The full card number and CVV are not sent to the server. -->
+<div class="demo-modal-backdrop" id="addMethodModal" role="presentation">
+    <section class="demo-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="addMethodTitle">
+        <div class="demo-modal-heading">
+            <div>
+                <h2 id="addMethodTitle">Add a demo card</h2>
+                <p>Only the card type, last four digits, and expiration are saved.</p>
+            </div>
+            <button class="demo-modal-close"
+                    type="button"
+                    data-close-modal="addMethodModal"
+                    aria-label="Close">×</button>
+        </div>
+
+        <form id="addMethodForm" novalidate>
+            <div class="demo-form-field">
+                <label for="cardholderName">Name on card</label>
+                <input id="cardholderName"
+                       type="text"
+                       maxlength="80"
+                       autocomplete="cc-name"
+                       required>
+            </div>
+
+            <div class="demo-form-field">
+                <label for="cardNumber">Card number (demo)</label>
+                <input id="cardNumber"
+                       type="text"
+                       inputmode="numeric"
+                       autocomplete="cc-number"
+                       maxlength="23"
+                       placeholder="4242 4242 4242 4242"
+                       required>
+                <small class="demo-field-hint">
+                    Use a test number. It is not sent to the server or saved.
+                </small>
+            </div>
+
+            <div class="demo-form-row">
+                <div class="demo-form-field">
+                    <label for="cardExpiry">Expiration</label>
+                    <input id="cardExpiry"
+                           type="text"
+                           inputmode="numeric"
+                           autocomplete="cc-exp"
+                           maxlength="5"
+                           placeholder="MM/YY"
+                           required>
+                </div>
+
+                <div class="demo-form-field">
+                    <label for="cardCvv">Security code</label>
+                    <input id="cardCvv"
+                           type="password"
+                           inputmode="numeric"
+                           autocomplete="cc-csc"
+                           maxlength="4"
+                           placeholder="CVV"
+                           required>
+                    <small class="demo-field-hint">Not saved or sent.</small>
+                </div>
+            </div>
+
+            <label class="demo-default-choice">
+                <input id="setAsDefault" type="checkbox">
+                Set as default payment method
+            </label>
+
+            <p class="demo-form-error" id="addMethodError" role="alert"></p>
+
+            <div class="demo-modal-actions">
+                <button class="demo-cancel-button"
+                        type="button"
+                        data-close-modal="addMethodModal">Cancel</button>
+                <button class="demo-submit-button" type="submit">Save Demo Card</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<!-- Demo payment dialog -->
+<div class="demo-modal-backdrop" id="makePaymentModal" role="presentation">
+    <section class="demo-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="makePaymentTitle">
+        <div class="demo-modal-heading">
+            <div>
+                <h2 id="makePaymentTitle">Make a demo payment</h2>
+                <p>This saves a simulated payment record. It does not charge a card.</p>
+            </div>
+            <button class="demo-modal-close"
+                    type="button"
+                    data-close-modal="makePaymentModal"
+                    aria-label="Close">×</button>
+        </div>
+
+        <form id="makePaymentForm" novalidate>
+            <div class="demo-form-field">
+                <label for="paymentAmount">Payment amount</label>
+                <input id="paymentAmount"
+                       type="number"
+                       min="0.01"
+                       step="0.01"
+                       required>
+            </div>
+
+            <div class="demo-form-field">
+                <label for="paymentMethodSelect">Payment method</label>
+                <select id="paymentMethodSelect" required></select>
+            </div>
+
+            <p class="demo-form-error" id="paymentError" role="alert"></p>
+
+            <div class="demo-modal-actions">
+                <button class="demo-cancel-button"
+                        type="button"
+                        data-close-modal="makePaymentModal">Cancel</button>
+                <button class="demo-submit-button" type="submit">Save Demo Payment</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const api = "/resident/api/payments";
+    const rent = Number(document.body.dataset.demoRent || 0);
+    const $ = (id) => document.getElementById(id);
+    let methods = [];
+    let autopay = false;
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        });
+
+        const payload = response.status === 204
+            ? null
+            : await response.json().catch(() => null);
+
+        if (!response.ok) {
+            throw new Error(payload?.error || "The request could not be completed.");
+        }
+
+        return payload;
+    }
+
+    function showError(id, message) {
+        const node = $(id);
+        node.textContent = message;
+        node.classList.add("visible");
+    }
+
+    function clearError(id) {
+        const node = $(id);
+        node.textContent = "";
+        node.classList.remove("visible");
+    }
+
+    function openModal(id) {
+        $(id).classList.add("open");
+        $(id).querySelector("input, select, button")?.focus();
+    }
+
+    function closeModal(id) {
+        $(id).classList.remove("open");
+    }
+
+    function renderMethods() {
+        const list = $("savedPaymentMethods");
+        const empty = $("paymentMethodEmpty");
+        const select = $("paymentMethodSelect");
+
+        list.replaceChildren();
+        select.replaceChildren();
+        empty.hidden = methods.length > 0;
+
+        if (!methods.length) {
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = "Add a demo card first";
+            select.appendChild(option);
+            return;
+        }
+
+        methods.forEach((method) => {
+            const row = document.createElement("div");
+            row.className = "saved-method-row";
+
+            const icon = document.createElement("span");
+            icon.className = "saved-method-icon";
+            icon.textContent = "▤";
+
+            const details = document.createElement("div");
+            details.className = "saved-method-details";
+
+            const name = document.createElement("strong");
+            name.textContent = `${method.cardBrand} •••• ${method.lastFour}`;
+
+            const expiry = document.createElement("small");
+            expiry.textContent =
+                `Expires ${String(method.expiryMonth).padStart(2, "0")}/${String(method.expiryYear).slice(-2)}`;
+            details.append(name, expiry);
+
+            const actions = document.createElement("div");
+            actions.className = "saved-method-actions";
+
+            if (method.defaultMethod) {
+                const badge = document.createElement("span");
+                badge.className = "saved-method-default";
+                badge.textContent = "Default";
+                actions.appendChild(badge);
+            } else {
+                const setDefault = document.createElement("button");
+                setDefault.type = "button";
+                setDefault.textContent = "Set default";
+                setDefault.addEventListener("click", async () => {
+                    try {
+                        await request(
+                            `${api}/methods/${method.id}/default`,
+                            { method: "PUT" }
+                        );
+                        await loadPageData();
+                    } catch (error) {
+                        showError("methodPageError", error.message);
+                    }
+                });
+                actions.appendChild(setDefault);
+            }
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove-method-button";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", async () => {
+                if (!window.confirm(
+                        `Remove ${method.cardBrand} ending in ${method.lastFour}?`)) {
+                    return;
+                }
+
+                try {
+                    await request(`${api}/methods/${method.id}`, {
+                        method: "DELETE"
+                    });
+                    await loadPageData();
+                } catch (error) {
+                    showError("methodPageError", error.message);
+                }
+            });
+
+            actions.appendChild(remove);
+            row.append(icon, details, actions);
+            list.appendChild(row);
+
+            const option = document.createElement("option");
+            option.value = method.id;
+            option.textContent =
+                `${method.cardBrand} •••• ${method.lastFour}` +
+                (method.defaultMethod ? " (Default)" : "");
+            option.selected = method.defaultMethod;
+            select.appendChild(option);
+        });
+    }
+
+    async function loadPageData() {
+        clearError("methodPageError");
+
+        try {
+            const [loadedMethods, autopayData] = await Promise.all([
+                request(`${api}/methods`),
+                request(`${api}/autopay`)
+            ]);
+
+            methods = loadedMethods;
+            autopay = autopayData.enabled;
+            renderMethods();
+
+            $("autopayCheckbox").checked = autopay;
+            $("autopayDescription").textContent = autopay
+                ? "Demo automatic payments are enabled. No scheduled charge will run."
+                : "Automatic rent payments are not set up yet.";
+            $("autopayDemoNote").classList.toggle("visible", autopay);
+        } catch (error) {
+            showError("methodPageError", error.message);
+        }
+    }
+
+    function cardBrand(number) {
+        if (/^4/.test(number)) return "Visa";
+        if (/^(5[1-5]|2(2[2-9]|[3-6][0-9]|7[01]|720))/.test(number)) {
+            return "Mastercard";
+        }
+        if (/^3[47]/.test(number)) return "American Express";
+        if (/^(6011|65|64[4-9])/.test(number)) return "Discover";
+        return "Card";
+    }
+
+    $("openAddMethodButton").addEventListener("click", () => {
+        $("addMethodForm").reset();
+        clearError("addMethodError");
+        openModal("addMethodModal");
+    });
+
+    $("openPaymentButton").addEventListener("click", () => {
+        clearError("paymentError");
+
+        if (rent <= 0) {
+            showError("methodPageError", "No active lease rent is available for this account.");
+            return;
+        }
+
+        if (!methods.length) {
+            showError("methodPageError", "Add a demo card before making a demo payment.");
+            return;
+        }
+
+        $("paymentAmount").value = rent.toFixed(2);
+        $("paymentAmount").max = rent.toFixed(2);
+        openModal("makePaymentModal");
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach((button) => {
+        button.addEventListener("click", () => closeModal(button.dataset.closeModal));
+    });
+
+    document.querySelectorAll(".demo-modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (event) => {
+            if (event.target === backdrop) closeModal(backdrop.id);
+        });
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            document.querySelectorAll(".demo-modal-backdrop.open").forEach((modal) => {
+                closeModal(modal.id);
+            });
+        }
+    });
+
+    $("cardNumber").addEventListener("input", (event) => {
+        const digits = event.target.value.replace(/\D/g, "").slice(0, 19);
+        event.target.value = digits.replace(/(.{4})/g, "$1 ").trim();
+    });
+
+    $("cardExpiry").addEventListener("input", (event) => {
+        const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
+        event.target.value = digits.length > 2
+            ? `${digits.slice(0, 2)}/${digits.slice(2)}`
+            : digits;
+    });
+
+    $("cardCvv").addEventListener("input", (event) => {
+        event.target.value = event.target.value.replace(/\D/g, "").slice(0, 4);
+    });
+
+    $("addMethodForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearError("addMethodError");
+
+        if (!$("cardholderName").value.trim()) {
+            showError("addMethodError", "Enter the name shown on the card.");
+            return;
+        }
+
+        const cardNumber = $("cardNumber").value.replace(/\D/g, "");
+        const expiry = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(
+            $("cardExpiry").value.trim()
+        );
+        const cvv = $("cardCvv").value.trim();
+
+        if (cardNumber.length < 13 || cardNumber.length > 19) {
+            showError("addMethodError", "Enter a demo card number with 13 to 19 digits.");
+            return;
+        }
+
+        if (!expiry) {
+            showError("addMethodError", "Enter expiration as MM/YY.");
+            return;
+        }
+
+        const expiryMonth = Number(expiry[1]);
+        const expiryYear = 2000 + Number(expiry[2]);
+        const today = new Date();
+
+        if (expiryYear < today.getFullYear()
+                || (expiryYear === today.getFullYear()
+                    && expiryMonth < today.getMonth() + 1)) {
+            showError("addMethodError", "The expiration date must be in the future.");
+            return;
+        }
+
+        if (!/^\d{3,4}$/.test(cvv)) {
+            showError("addMethodError", "Enter a 3 or 4 digit demo security code.");
+            return;
+        }
+
+        const payload = {
+            cardBrand: cardBrand(cardNumber),
+            lastFour: cardNumber.slice(-4),
+            expiryMonth,
+            expiryYear,
+            defaultMethod: $("setAsDefault").checked
+        };
+
+        // The name, full card number, and CVV are not sent to the server.
+        try {
+            await request(`${api}/methods`, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+
+            $("cardNumber").value = "";
+            $("cardCvv").value = "";
+            closeModal("addMethodModal");
+            await loadPageData();
+        } catch (error) {
+            showError("addMethodError", error.message);
+        }
+    });
+
+    $("makePaymentForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearError("paymentError");
+
+        const amount = Number($("paymentAmount").value);
+        const methodId = Number($("paymentMethodSelect").value);
+
+        if (!Number.isFinite(amount) || amount <= 0 || amount > rent) {
+            showError(
+                "paymentError",
+                `Enter an amount greater than $0 and no more than $${rent.toFixed(2)}.`
+            );
+            return;
+        }
+
+        try {
+            const result = await request(`${api}/demo-charge`, {
+                method: "POST",
+                body: JSON.stringify({
+                    methodId,
+                    amount: amount.toFixed(2)
+                })
+            });
+
+            closeModal("makePaymentModal");
+            window.alert(
+                `${result.message}\nConfirmation: ${result.confirmationNumber}`
+            );
+            window.location.reload();
+        } catch (error) {
+            showError("paymentError", error.message);
+        }
+    });
+
+    $("autopayCheckbox").addEventListener("change", async (event) => {
+        try {
+            const result = await request(`${api}/autopay`, {
+                method: "PUT",
+                body: JSON.stringify({ enabled: event.target.checked })
+            });
+
+            autopay = result.enabled;
+            $("autopayDescription").textContent = autopay
+                ? "Demo automatic payments are enabled. No scheduled charge will run."
+                : "Automatic rent payments are not set up yet.";
+            $("autopayDemoNote").classList.toggle("visible", autopay);
+        } catch (error) {
+            event.target.checked = autopay;
+            alert(error.message);
+        }
+    });
+
+    loadPageData();
+})();
+</script>
+</body>
+</html>

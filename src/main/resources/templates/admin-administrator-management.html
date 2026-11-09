@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrator Management | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-administrator-management.css}">
+</head>
+<body class="admin-management-body">
+<div class="admin-layout">
+
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar(${activePage})}"></aside>
+
+    <div class="admin-workspace">
+        <header class="admin-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Administrator Management</strong>
+            </div>
+            <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <main class="admin-content" id="admin-content">
+            <section class="page-heading">
+                <p class="eyebrow">PEOPLE &amp; ACCESS</p>
+                <h1>Administrator Management</h1>
+                <p>
+                    Manage administrator accounts, business roles, account status,
+                    and security activity.
+                </p>
+            </section>
+
+            <div class="flash-message success-message"
+                 th:if="${successMessage}"
+                 th:text="${successMessage}">
+                Change saved.
+            </div>
+
+            <div class="flash-message error-message"
+                 th:if="${errorMessage}"
+                 th:text="${errorMessage}">
+                Something needs your attention.
+            </div>
+
+            <section class="summary-grid" aria-label="Administrator account summary">
+                <article class="summary-card">
+                    <span>ADMINISTRATOR ACCOUNTS</span>
+                    <strong th:text="${summary.administratorAccounts}">0</strong>
+                    <small>Employee accounts in the directory</small>
+                </article>
+                <article class="summary-card">
+                    <span>ACTIVE ADMINISTRATORS</span>
+                    <strong th:text="${summary.activeAdministrators}">0</strong>
+                    <small>Accounts currently enabled</small>
+                </article>
+                <article class="summary-card">
+                    <span>ASSIGNED ROLES</span>
+                    <strong th:text="${summary.assignedRoles}">0</strong>
+                    <small>Different roles currently in use</small>
+                </article>
+            </section>
+
+            <nav class="management-tabs" aria-label="Administrator management sections">
+                <a th:href="@{/admin/administrators(tab='directory')}"
+                   th:classappend="${selectedTab == 'directory' ? ' active' : ''}">
+                    Directory
+                </a>
+                <a th:href="@{/admin/administrators(tab='create')}"
+                   th:classappend="${selectedTab == 'create' ? ' active' : ''}">
+                    Create Administrator
+                </a>
+                <a th:href="@{/admin/administrators(tab='roles')}"
+                   th:classappend="${selectedTab == 'roles' ? ' active' : ''}">
+                    Assign / Change Role
+                </a>
+                <a th:href="@{/admin/administrators(tab='history')}"
+                   th:classappend="${selectedTab == 'history' ? ' active' : ''}">
+                    Role Audit History
+                </a>
+                <a th:href="@{/admin/administrators(tab='status')}"
+                   th:classappend="${selectedTab == 'status' ? ' active' : ''}">
+                    Account Status
+                </a>
+                <a th:href="@{/admin/administrators(tab='security')}"
+                   th:classappend="${selectedTab == 'security' ? ' active' : ''}">
+                    Security Monitoring
+                </a>
+            </nav>
+
+            <section class="management-panel"
+                     th:if="${selectedTab == 'directory'}">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">EMPLOYEE ACCOUNTS</p>
+                        <h2>Administrator Directory</h2>
+                        <p>Review each administrator’s employee ID, assigned role, and status.</p>
+                    </div>
+                    <a class="button primary-button"
+                       th:href="@{/admin/administrators(tab='create')}">
+                        Create Administrator
+                    </a>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Work Email</th>
+                            <th>Account Status</th>
+                            <th>Assigned Role</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="administrator : ${administrators}">
+                            <td class="employee-id"
+                                th:text="${administrator.employeeId}">BM-EMP-00001</td>
+                            <td th:text="${administrator.fullName}">Administrator Name</td>
+                            <td th:text="${administrator.email}">admin@example.com</td>
+                            <td>
+                                <span class="status-pill"
+                                      th:classappend="${administrator.active ? ' status-active' : ' status-inactive'}"
+                                      th:text="${administrator.active ? 'Active' : 'Inactive'}">
+                                    Active
+                                </span>
+                            </td>
+                            <td th:text="${administrator.assignedRole}">Administrator</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(administrators)}">
+                            <td colspan="5" class="empty-state">
+                                No administrator profiles are in the directory yet.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="management-panel"
+                     th:if="${selectedTab == 'create'}">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">NEW EMPLOYEE ACCOUNT</p>
+                        <h2>Create Administrator</h2>
+                        <p>
+                            Create a separate management login and assign its initial
+                            business role.
+                        </p>
+                    </div>
+                </div>
+
+                <form class="management-form"
+                      th:action="@{/admin/administrators/create}"
+                      th:object="${createForm}"
+                      method="post">
+                    <div class="form-grid">
+                        <label class="form-field">
+                            <span>First Name <b>*</b></span>
+                            <input type="text"
+                                   th:field="*{firstName}"
+                                   autocomplete="given-name"
+                                   maxlength="100"
+                                   required>
+                        </label>
+
+                        <label class="form-field">
+                            <span>Last Name <b>*</b></span>
+                            <input type="text"
+                                   th:field="*{lastName}"
+                                   autocomplete="family-name"
+                                   maxlength="100"
+                                   required>
+                        </label>
+
+                        <label class="form-field full-width">
+                            <span>Work Email <b>*</b></span>
+                            <input type="email"
+                                   th:field="*{email}"
+                                   autocomplete="email"
+                                   maxlength="255"
+                                   required>
+                        </label>
+
+                        <label class="form-field">
+                            <span>Initial Administrator Role <b>*</b></span>
+                            <select th:field="*{assignedRole}" required>
+                                <option th:each="role : ${roles}"
+                                        th:value="${role}"
+                                        th:text="${role}">
+                                    Administrator
+                                </option>
+                            </select>
+                        </label>
+
+                        <div class="form-field employee-id-preview">
+                            <span>Employee ID</span>
+                            <div>Assigned automatically after account creation</div>
+                        </div>
+
+                        <label class="form-field">
+                            <span>Initial Password <b>*</b></span>
+                            <input type="password"
+                                   th:field="*{password}"
+                                   autocomplete="new-password"
+                                   minlength="12"
+                                   required>
+                        </label>
+
+                        <label class="form-field">
+                            <span>Confirm Password <b>*</b></span>
+                            <input type="password"
+                                   th:field="*{confirmPassword}"
+                                   autocomplete="new-password"
+                                   minlength="12"
+                                   required>
+                        </label>
+
+                        <label class="form-field full-width">
+                            <span>Reason for Creating Administrator <b>*</b></span>
+                            <textarea th:field="*{reason}"
+                                      rows="4"
+                                      maxlength="2000"
+                                      placeholder="Describe the employee’s administrative responsibilities."
+                                      required></textarea>
+                        </label>
+                    </div>
+
+                    <label class="confirmation-check">
+                        <input type="checkbox" th:field="*{authorized}" required>
+                        <span>I confirm this employee is authorized to receive administrator access.</span>
+                    </label>
+
+                    <div class="form-actions">
+                        <button class="button primary-button" type="submit">
+                            Create Administrator
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="management-panel"
+                     th:if="${selectedTab == 'roles'}">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">ACCESS ASSIGNMENT</p>
+                        <h2>Assign or Change Administrator Role</h2>
+                        <p>
+                            Record a reason for each role change. Changes are added
+                            to the role audit history.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="notice-card">
+                    <strong>Super Admin role</strong>
+                    <span>
+                        Assign this role only to a trusted employee who is authorized
+                        to manage administrator access.
+                    </span>
+                </div>
+
+                <form class="management-form"
+                      th:action="@{/admin/administrators/change-role}"
+                      th:object="${roleChangeForm}"
+                      method="post">
+                    <label class="form-field">
+                        <span>Select Administrator <b>*</b></span>
+                        <select th:field="*{administratorId}" required>
+                            <option value="">Choose an administrator</option>
+                            <option th:each="administrator : ${administrators}"
+                                    th:value="${administrator.userId}"
+                                    th:text="|${administrator.fullName} (${administrator.email})|">
+                                Administrator Name (admin@example.com)
+                            </option>
+                        </select>
+                    </label>
+
+                    <label class="form-field">
+                        <span>New Administrator Role <b>*</b></span>
+                        <select th:field="*{newRole}" required>
+                            <option value="">Choose a role</option>
+                            <option th:each="role : ${roles}"
+                                    th:value="${role}"
+                                    th:text="${role}">
+                                Administrator
+                            </option>
+                        </select>
+                    </label>
+
+                    <label class="form-field">
+                        <span>Reason for Role Assignment <b>*</b></span>
+                        <textarea th:field="*{reason}"
+                                  rows="4"
+                                  maxlength="2000"
+                                  placeholder="Explain why this role change is authorized."
+                                  required></textarea>
+                    </label>
+
+                    <label class="confirmation-check">
+                        <input type="checkbox" th:field="*{authorized}" required>
+                        <span>I have verified that this administrator requires the selected permissions.</span>
+                    </label>
+
+                    <button class="button primary-button" type="submit">
+                        Save Role Assignment
+                    </button>
+                </form>
+            </section>
+
+            <section class="management-panel"
+                     th:if="${selectedTab == 'history'}">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">AUDIT RECORD</p>
+                        <h2>Administrator Role and Creation History</h2>
+                        <p>Showing up to 100 recent account creation, role, and status events.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Administrator</th>
+                            <th>Changed By</th>
+                            <th>Previous Role</th>
+                            <th>New Role</th>
+                            <th>Action</th>
+                            <th>Reason</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entry : ${roleHistory}">
+                            <td th:text="${entry.createdAt}">2026-11-08T12:30</td>
+                            <td th:text="${entry.administratorName}">Administrator Name</td>
+                            <td th:text="${entry.changedBy != null ? entry.changedBy : 'System'}">1</td>
+                            <td th:text="${entry.previousRole != null ? entry.previousRole : 'Unassigned'}">Unassigned</td>
+                            <td th:text="${entry.newRole}">Administrator</td>
+                            <td th:text="${entry.action}">admin_created</td>
+                            <td class="reason-cell" th:text="${entry.reason}">Account setup</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(roleHistory)}">
+                            <td colspan="7" class="empty-state">
+                                No administrator role history is available yet.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="table-note">Audit timestamps use the database server’s local time.</p>
+            </section>
+
+            <section class="management-panel"
+                     th:if="${selectedTab == 'status'}">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">ACCOUNT ACCESS</p>
+                        <h2>Administrator Account Status</h2>
+                        <p>
+                            Activate or deactivate an administrator without deleting
+                            the account or its audit history.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="notice-card warning-notice">
+                    <strong>Deactivation takes effect at the next access check.</strong>
+                    <span>
+                        An administrator’s assigned role and audit history are retained.
+                    </span>
+                </div>
+
+                <form class="management-form"
+                      th:action="@{/admin/administrators/change-status}"
+                      th:object="${statusForm}"
+                      method="post">
+                    <label class="form-field">
+                        <span>Select Administrator <b>*</b></span>
+                        <select th:field="*{administratorId}" required>
+                            <option value="">Choose an administrator</option>
+                            <option th:each="administrator : ${administrators}"
+                                    th:value="${administrator.userId}"
+                                    th:text="|${administrator.fullName} (${administrator.email}) · ${administrator.active ? 'Active' : 'Inactive'}|">
+                                Administrator Name (admin@example.com) · Active
+                            </option>
+                        </select>
+                    </label>
+
+                    <label class="form-field">
+                        <span>Action <b>*</b></span>
+                        <select th:field="*{active}" required>
+                            <option th:value="true">Activate Administrator</option>
+                            <option th:value="false">Deactivate Administrator</option>
+                        </select>
+                    </label>
+
+                    <label class="form-field">
+                        <span>Reason for Account Status Change <b>*</b></span>
+                        <textarea th:field="*{reason}"
+                                  rows="4"
+                                  maxlength="2000"
+                                  placeholder="Explain why this administrator account must be activated or deactivated."
+                                  required></textarea>
+                    </label>
+
+                    <label class="confirmation-check">
+                        <input type="checkbox" th:field="*{authorized}" required>
+                        <span>I confirm this administrator account status change is authorized.</span>
+                    </label>
+
+                    <button class="button primary-button" type="submit">
+                        Save Account Status
+                    </button>
+                </form>
+            </section>
+
+            <section class="management-panel"
+                     th:if="${selectedTab == 'security'}">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">READ-ONLY ACTIVITY</p>
+                        <h2>Security Monitoring</h2>
+                        <p>
+                            Recent administrator security events from the last seven days.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="security-summary">
+                    <div>
+                        <span>Reporting window</span>
+                        <strong>Last 7 days</strong>
+                    </div>
+                    <div>
+                        <span>Timeline entries</span>
+                        <strong th:text="${#lists.size(securityEvents)}">0</strong>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Source</th>
+                            <th>Activity</th>
+                            <th>Outcome</th>
+                            <th>Account</th>
+                            <th>Actor ID</th>
+                            <th>Details</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="event : ${securityEvents}">
+                            <td th:text="${event.createdAt}">2026-11-08T12:30</td>
+                            <td th:text="${event.eventSource}">Administrator Management</td>
+                            <td th:text="${event.eventType}">administrator_created</td>
+                            <td>
+                                <span class="event-outcome"
+                                      th:text="${event.outcome}">Success</span>
+                            </td>
+                            <td th:text="${event.accountEmail != null ? event.accountEmail : '—'}">admin@example.com</td>
+                            <td th:text="${event.actorId != null ? event.actorId : '—'}">1</td>
+                            <td class="reason-cell"
+                                th:text="${event.details != null ? event.details : '—'}">Account created</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(securityEvents)}">
+                            <td colspan="7" class="empty-state">
+                                No security events have been recorded in this reporting window.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="notice-card">
+                    <strong>Monitoring is read-only.</strong>
+                    <span>
+                        Login lockout and password recovery actions will be added
+                        in the next implementation step.
+                    </span>
+                </div>
+            </section>
+
+            <footer class="admin-footer">
+                Blue Moon Apartments · Administrator access is recorded for review.
+            </footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

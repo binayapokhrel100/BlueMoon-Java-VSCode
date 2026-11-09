@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrator Workspace | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/administrator-portal.css}">
+</head>
+<body class="admin-app">
+<div class="admin-layout">
+    <div th:replace="~{fragments/administrator-sidebar :: sidebar('home')}"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">
+                <a th:href="@{/administrator}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Administrator Workspace</strong>
+            </div>
+            <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="admin-content administrator-content">
+            <section class="administrator-heading">
+                <p class="admin-eyebrow">ADMINISTRATOR WORKSPACE</p>
+                <h1>Welcome, <span th:text="${adminName}">Administrator</span></h1>
+                <p>Manage day-to-day requests, communications, and resident inquiries.</p>
+            </section>
+
+            <section class="administrator-card-grid">
+                <a class="administrator-card" th:href="@{/admin/maintenance}">
+                    <span class="administrator-card-icon">⚒</span>
+                    <span>
+                        <strong>Maintenance</strong>
+                        <small>Review and update maintenance requests.</small>
+                    </span>
+                    <span class="administrator-card-arrow">›</span>
+                </a>
+
+                <a class="administrator-card" th:href="@{/admin/announcements}">
+                    <span class="administrator-card-icon">⚑</span>
+                    <span>
+                        <strong>Announcements</strong>
+                        <small>Create and manage resident announcements.</small>
+                    </span>
+                    <span class="administrator-card-arrow">›</span>
+                </a>
+
+                <a class="administrator-card" th:href="@{/admin/community-news}">
+                    <span class="administrator-card-icon">▤</span>
+                    <span>
+                        <strong>Community News</strong>
+                        <small>Share community updates with residents.</small>
+                    </span>
+                    <span class="administrator-card-arrow">›</span>
+                </a>
+
+                <a class="administrator-card" th:href="@{/administrator/residents}">
+                    <span class="administrator-card-icon">♧</span>
+                    <span>
+                        <strong>Search Residents</strong>
+                        <small>Look up resident contact and apartment information.</small>
+                    </span>
+                    <span class="administrator-card-arrow">›</span>
+                </a>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

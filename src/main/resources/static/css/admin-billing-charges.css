@@ -1,0 +1,163 @@
+.billing-settings-page {
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.billing-month-form {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.billing-month-form label {
+    display: grid;
+    gap: 7px;
+    color: #40536f;
+    font-weight: 600;
+}
+
+.billing-month-form input,
+.billing-charge-edit input {
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid #d4deeb;
+    border-radius: 10px;
+    background: #fff;
+    color: #1d2e4d;
+    font: inherit;
+}
+
+.billing-month-form input:focus,
+.billing-charge-edit input:focus {
+    outline: 3px solid #dceaff;
+    border-color: #4389ed;
+}
+
+.billing-charges-panel {
+    padding: 26px;
+    border: 1px solid #dce5f1;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(27 51 88 / 6%);
+}
+
+.billing-charges-panel > h2 {
+    margin: 0 0 8px;
+    color: #1c3154;
+}
+
+.billing-charges-panel > p {
+    margin: 0 0 22px;
+    color: #6c7f9c;
+    line-height: 1.6;
+}
+
+.billing-charge-list {
+    display: grid;
+}
+
+.billing-charge-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(240px, 330px);
+    align-items: center;
+    gap: 20px;
+    padding: 15px 0;
+    border-bottom: 1px solid #e8edf5;
+}
+
+.billing-charge-row > strong {
+    color: #263b5e;
+}
+
+.billing-charge-edit {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+}
+
+.billing-charge-edit label {
+    display: block;
+}
+
+.billing-charge-edit input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.billing-charge-edit button,
+.billing-month-form button {
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.billing-charge-edit button {
+    background: #1d4f91;
+    color: #fff;
+}
+
+.billing-charge-edit button:hover {
+    background: #173f75;
+}
+
+.billing-month-form button {
+    background: #fff;
+    color: #1d4f91;
+    border: 1px solid #cbd8e9;
+}
+
+.billing-month-form button:hover {
+    background: #f3f7fc;
+}
+
+.billing-settings-page .admin-alert {
+    margin: 14px 0;
+}
+
+.billing-resident-link {
+    margin-top: 20px;
+}
+
+.billing-resident-link a {
+    color: #1d4f91;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.billing-resident-link a:hover {
+    text-decoration: underline;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 640px) {
+    .billing-month-form,
+    .billing-charge-row {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .billing-charge-edit {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .billing-charges-panel {
+        padding: 18px;
+    }
+}

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resident Dashboard | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+    <style>
+        .resident-dashboard-masonry {
+            display: block;
+            column-count: 2;
+            column-gap: 18px;
+            column-fill: balance;
+        }
+
+        .resident-dashboard-masonry > article {
+            width: 100%;
+            margin: 0 0 18px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        @media (max-width: 760px) {
+            .resident-dashboard-masonry {
+                column-count: 1;
+            }
+        }
+    </style>
+</head>
+<body class="resident-app">
+    <div class="resident-layout">
+        <div th:replace="~{fragments/resident-sidebar :: sidebar('dashboard')}"></div>
+
+        <main class="resident-main" id="dashboard">
+            <header class="resident-topbar">
+                <div class="breadcrumbs">
+                    <a th:href="@{/}">Blue Moon Apartments</a>
+                    <span>›</span>
+                    <strong>Dashboard</strong>
+                </div>
+                <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="resident-content">
+                <section class="resident-hero-card">
+                    <p class="hero-greeting">YOUR RESIDENT DASHBOARD</p>
+                    <h1>
+                        Hello,
+                        <span th:text="${userName}">Resident</span>
+                    </h1>
+
+                    <div class="hero-badges">
+                        <span th:if="${apartment != null}"
+                              th:text="|⌂ Apt ${apartment.unitNumber} · Blue Moon|">
+                            ⌂ Apt A101 · Blue Moon
+                        </span>
+                        <span th:if="${apartment == null}">
+                            ⌂ Apartment not assigned
+                        </span>
+                        <span class="account-badge">✓ Resident account</span>
+                    </div>
+
+                    <div class="hero-stats">
+                        <article class="hero-stat">
+                            <span>MONTHLY RENT</span>
+                            <strong th:if="${lease != null}"
+                                    th:text="|$${#numbers.formatDecimal(lease.monthlyRent, 1, 2)}|">
+                                $1,250.00
+                            </strong>
+                            <strong th:if="${lease == null and apartment != null}"
+                                    th:text="|$${#numbers.formatDecimal(apartment.monthlyRent, 1, 2)}|">
+                                $1,250.00
+                            </strong>
+                            <strong th:if="${lease == null and apartment == null}">—</strong>
+                            <small>As listed on your lease</small>
+                        </article>
+
+                        <article class="hero-stat">
+                            <span>LEASE ENDS</span>
+                            <strong th:if="${lease != null}" th:text="${lease.endDate}">
+                                Dec 31, 2026
+                            </strong>
+                            <strong th:if="${lease == null}">Not available</strong>
+                            <small>View your lease for details</small>
+                        </article>
+
+                        <article class="hero-stat">
+                            <span>PAYMENTS RECORDED</span>
+                            <strong th:text="${payments != null ? #lists.size(payments) : 0}">
+                                0
+                            </strong>
+                            <small>Payment records</small>
+                        </article>
+                    </div>
+
+                    <div class="hero-actions">
+                        <a class="hero-primary-action" th:href="@{/resident/payments}">
+                            ▣ &nbsp; View Payments
+                        </a>
+                        <a class="hero-secondary-action" th:href="@{/resident/lease}">
+                            View Lease
+                        </a>
+                    </div>
+                </section>
+
+                <section class="resident-quick-stats" aria-label="Account summary">
+                    <article class="quick-stat-card">
+                        <span class="quick-stat-icon green">✓</span>
+                        <small>Last Payment</small>
+                        <strong th:if="${payments != null and !#lists.isEmpty(payments)}"
+                                th:text="|$${#numbers.formatDecimal(payments[0].amount, 1, 2)}|">
+                            $0.00
+                        </strong>
+                        <strong th:if="${payments == null or #lists.isEmpty(payments)}">—</strong>
+                        <span th:if="${payments != null and !#lists.isEmpty(payments)}"
+                              th:text="${payments[0].paymentMonth}">
+                            Payment month
+                        </span>
+                        <span th:if="${payments == null or #lists.isEmpty(payments)}">
+                            No payment recorded
+                        </span>
+                    </article>
+
+                    <article class="quick-stat-card">
+                        <span class="quick-stat-icon blue">⚒</span>
+                        <small>Maintenance Requests</small>
+                        <strong th:text="${maintenanceRequests != null
+                                      ? #lists.size(maintenanceRequests)
+                                      : 0}">
+                            0
+                        </strong>
+                        <span>Requests submitted</span>
+                    </article>
+
+                    <article class="quick-stat-card">
+                        <span class="quick-stat-icon amber">!</span>
+                        <small>Announcements</small>
+                        <strong th:text="${announcements != null
+                                      ? #lists.size(announcements)
+                                      : 0}">
+                            0
+                        </strong>
+                        <span>Published notices</span>
+                    </article>
+
+                    <article class="quick-stat-card">
+                        <span class="quick-stat-icon blue">♧</span>
+                        <small>Notifications</small>
+                        <strong>View</strong>
+                        <span>
+                            <a th:href="@{/resident/notifications}">Open notifications</a>
+                        </span>
+                    </article>
+                </section>
+
+                <section class="resident-dashboard-grid resident-dashboard-masonry">
+                    <article class="dashboard-card maintenance-dashboard-card" id="maintenance">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">⚒</span>
+                            <h2>Active Maintenance</h2>
+                        </div>
+
+                        <div th:if="${maintenanceRequests != null
+                                     and !#lists.isEmpty(maintenanceRequests)}"
+                             class="maintenance-preview-list">
+                            <div class="maintenance-preview"
+                                 th:each="request : ${maintenanceRequests}">
+                                <div>
+                                    <strong th:text="${request.description}">
+                                        Maintenance request
+                                    </strong>
+                                    <span th:text="|${request.category}${request.locationDetail != null
+                                                  ? ' · ' + request.locationDetail
+                                                  : ''}|">
+                                        Category · Location
+                                    </span>
+                                </div>
+                                <span class="status-pill" th:text="${request.status}">
+                                    Submitted
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="empty-dashboard-message"
+                           th:if="${maintenanceRequests == null
+                                   or #lists.isEmpty(maintenanceRequests)}">
+                            No maintenance requests have been submitted.
+                        </p>
+
+                        <a class="wide-blue-button" th:href="@{/resident/maintenance}">
+                            ＋ Submit Maintenance Request
+                        </a>
+                    </article>
+
+                    <article class="dashboard-card payments-dashboard-card" id="payments">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">▣</span>
+                            <h2>Recent Payments</h2>
+                        </div>
+
+                        <div th:if="${payments != null and !#lists.isEmpty(payments)}"
+                             class="payment-preview-list">
+                            <div class="payment-preview"
+                                 th:each="payment, item : ${payments}"
+                                 th:if="${item.index < 3}">
+                                <div>
+                                    <strong th:text="|$${#numbers.formatDecimal(payment.amount, 1, 2)}|">
+                                        $1,250.00
+                                    </strong>
+                                    <span th:text="${payment.paymentMonth}">Payment month</span>
+                                </div>
+                                <span class="status-pill confirmed" th:text="${payment.status}">
+                                    Confirmed
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="empty-dashboard-message"
+                           th:if="${payments == null or #lists.isEmpty(payments)}">
+                            No payments are recorded for your account yet.
+                        </p>
+
+                        <a class="outline-dashboard-button" th:href="@{/resident/payments}">
+                            View Payment History →
+                        </a>
+                    </article>
+
+                    <article class="dashboard-card lease-dashboard-card" id="lease">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">▧</span>
+                            <h2>Lease Overview</h2>
+                        </div>
+
+                        <div th:if="${lease != null}" class="lease-overview-rows">
+                            <p>
+                                <span>Unit</span>
+                                <strong th:text="${apartment != null
+                                                  ? apartment.unitNumber
+                                                  : '—'}">
+                                    A101
+                                </strong>
+                            </p>
+                            <p>
+                                <span>Lease End</span>
+                                <strong th:text="${lease.endDate}">Dec 31, 2026</strong>
+                            </p>
+                            <p>
+                                <span>Status</span>
+                                <strong th:text="${lease.status}">Active</strong>
+                            </p>
+                        </div>
+
+                        <p class="empty-dashboard-message" th:if="${lease == null}">
+                            No lease information is available.
+                        </p>
+
+                        <a class="outline-dashboard-button" th:href="@{/resident/lease}">
+                            View My Lease →
+                        </a>
+                    </article>
+
+                    <article class="assistant-dashboard-card assistant-chat-card"
+                             id="assistant"
+                             th:attr="data-endpoint=@{/resident/assistant/ask}">
+                        <div class="assistant-chat-heading">
+                            <div>
+                                <h2>☾ &nbsp;Blue Moon Assistant</h2>
+                                <p>Ask about your rent, lease, payments, or maintenance.</p>
+                            </div>
+                            <span class="assistant-status">● Offline · Ready to help</span>
+                        </div>
+
+                        <div class="assistant-chat-messages"
+                             id="assistantMessages"
+                             role="log"
+                             aria-live="polite"
+                             aria-label="Assistant conversation">
+                            <div class="assistant-message assistant-message-bot">
+                                Hi,
+                                <span th:text="${userName}">Resident</span>!
+                                I can look up information in your resident account.
+                                What would you like to know?
+                            </div>
+                        </div>
+
+                        <div class="assistant-suggestions" aria-label="Suggested questions">
+                            <button type="button" data-prompt="What is my monthly rent?">
+                                Monthly rent
+                            </button>
+                            <button type="button" data-prompt="When does my lease end?">
+                                Lease end date
+                            </button>
+                            <button type="button" data-prompt="Show my latest payment">
+                                Latest payment
+                            </button>
+                            <button type="button" data-prompt="What's my maintenance status?">
+                                Maintenance status
+                            </button>
+                        </div>
+
+                        <form class="assistant-chat-form" id="assistantForm">
+                            <label class="visually-hidden" for="assistantInput">
+                                Ask Blue Moon Assistant
+                            </label>
+                            <input id="assistantInput"
+                                   name="message"
+                                   type="text"
+                                   maxlength="500"
+                                   placeholder="Ask a question..."
+                                   autocomplete="off"
+                                   required>
+                            <button id="assistantSend" type="submit">Send</button>
+                        </form>
+
+                        <p class="assistant-chat-note">
+                            The assistant uses available portal records and cannot make changes.
+                        </p>
+                    </article>
+
+                    <article class="dashboard-card announcements-dashboard-card" id="announcements">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">!</span>
+                            <h2>Announcements</h2>
+                        </div>
+
+                        <div th:if="${announcements != null
+                                     and !#lists.isEmpty(announcements)}">
+                            <div class="announcement-preview"
+                                 th:each="announcement, item : ${announcements}"
+                                 th:if="${item.index < 2}">
+                                <div class="announcement-heading">
+                                    <strong th:text="${announcement.title}">
+                                        Announcement
+                                    </strong>
+                                    <span class="priority-pill" th:text="${announcement.priority}">
+                                        Normal
+                                    </span>
+                                </div>
+                                <p th:text="${announcement.message}">
+                                    Announcement details.
+                                </p>
+                                <small th:text="${announcement.publishedAt}">
+                                    Published date
+                                </small>
+                            </div>
+                        </div>
+
+                        <p class="empty-dashboard-message"
+                           th:if="${announcements == null
+                                   or #lists.isEmpty(announcements)}">
+                            No current announcements.
+                        </p>
+
+                        <a class="outline-dashboard-button"
+                           th:href="@{/resident/announcements}">
+                            View All Announcements →
+                        </a>
+                    </article>
+
+                    <article class="dashboard-card home-details-card" id="home-details">
+                        <p class="section-eyebrow">MY APARTMENT</p>
+
+                        <div th:if="${apartment != null}" class="lease-overview-rows">
+                            <p>
+                                <span>Unit</span>
+                                <strong th:text="${apartment.unitNumber}">A101</strong>
+                            </p>
+                            <p>
+                                <span>Bedrooms / Baths</span>
+                                <strong th:text="|${apartment.bedrooms} / ${apartment.bathrooms}|">
+                                    1 / 1
+                                </strong>
+                            </p>
+                            <p>
+                                <span>Patio</span>
+                                <strong th:text="${apartment.hasPatio ? 'Yes' : 'No'}">
+                                    Yes
+                                </strong>
+                            </p>
+                            <p>
+                                <span>Parking</span>
+                                <strong th:text="${apartment.parkingType}">
+                                    Covered Garage
+                                </strong>
+                            </p>
+                            <p>
+                                <span>Pets</span>
+                                <strong th:text="${apartment.petsAllowed
+                                                  ? 'Allowed'
+                                                  : 'Not allowed'}">
+                                    Allowed
+                                </strong>
+                            </p>
+                        </div>
+
+                        <p class="empty-dashboard-message" th:if="${apartment == null}">
+                            No apartment is assigned to your account.
+                        </p>
+                    </article>
+                </section>
+
+                <section class="resident-extra-grid">
+                    <article class="dashboard-card" id="profile">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">♙</span>
+                            <h2>My Profile</h2>
+                        </div>
+
+                        <div th:if="${profile != null}" class="lease-overview-rows">
+                            <p>
+                                <span>Preferred contact</span>
+                                <strong th:text="${profile.preferredContactMethod}">
+                                    Email
+                                </strong>
+                            </p>
+                            <p th:if="${profile.secondaryEmail != null}">
+                                <span>Alternate email</span>
+                                <strong th:text="${profile.secondaryEmail}">
+                                    alternate@example.com
+                                </strong>
+                            </p>
+                            <p th:if="${profile.secondaryPhone != null}">
+                                <span>Alternate phone</span>
+                                <strong th:text="${profile.secondaryPhone}">
+                                    (555) 555-0100
+                                </strong>
+                            </p>
+                            <p th:if="${profile.emergencyContactName != null}">
+                                <span>Emergency contact</span>
+                                <strong th:text="${profile.emergencyContactName}">
+                                    Contact
+                                </strong>
+                            </p>
+                        </div>
+
+                        <p class="empty-dashboard-message" th:if="${profile == null}">
+                            No additional contact information is on file.
+                        </p>
+
+                        <a class="outline-dashboard-button" th:href="@{/resident/profile}">
+                            View Profile →
+                        </a>
+                    </article>
+
+                    <article class="dashboard-card" id="pets">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">♡</span>
+                            <h2>My Pets</h2>
+                        </div>
+
+                        <div th:if="${pets != null and !#lists.isEmpty(pets)}">
+                            <div class="extra-list-item" th:each="pet : ${pets}">
+                                <strong th:text="|${pet.petName} (${pet.animalType})|">
+                                    Pet name (Cat)
+                                </strong>
+                                <span th:text="|Approval: ${pet.approvalStatus}|">
+                                    Approval: Approved
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="empty-dashboard-message"
+                           th:if="${pets == null or #lists.isEmpty(pets)}">
+                            No pets are registered to your account.
+                        </p>
+                    </article>
+
+                    <article class="dashboard-card" id="community">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">♧</span>
+                            <h2>Community News</h2>
+                        </div>
+                        <p class="empty-dashboard-message">
+                            Read local updates and events in Community News.
+                        </p>
+                        <a class="outline-dashboard-button" th:href="@{/resident/community}">
+                            View Community News →
+                        </a>
+                    </article>
+
+                    <article class="dashboard-card" id="notifications">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">♧</span>
+                            <h2>Notifications</h2>
+                        </div>
+                        <p class="empty-dashboard-message">
+                            View your account and community notifications.
+                        </p>
+                        <a class="outline-dashboard-button"
+                           th:href="@{/resident/notifications}">
+                            View Notifications →
+                        </a>
+                    </article>
+
+                    <article class="dashboard-card" id="security">
+                        <div class="dashboard-card-title">
+                            <span class="quick-stat-icon blue">⬡</span>
+                            <h2>Security</h2>
+                        </div>
+                        <p class="empty-dashboard-message">
+                            Review account security settings and recent login activity.
+                        </p>
+                        <a class="outline-dashboard-button" th:href="@{/resident/security}">
+                            View Security Settings →
+                        </a>
+                    </article>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const card = document.querySelector(".assistant-chat-card");
+            const form = document.getElementById("assistantForm");
+            const input = document.getElementById("assistantInput");
+            const sendButton = document.getElementById("assistantSend");
+            const messages = document.getElementById("assistantMessages");
+
+            if (!card || !form || !input || !sendButton || !messages) {
+                return;
+            }
+
+            const endpoint = card.dataset.endpoint;
+
+            function addMessage(text, type) {
+                const message = document.createElement("div");
+                message.className = `assistant-message assistant-message-${type}`;
+                message.textContent = text;
+                messages.appendChild(message);
+                messages.scrollTop = messages.scrollHeight;
+                return message;
+            }
+
+            async function sendQuestion(question) {
+                const message = question.trim();
+
+                if (!message || sendButton.disabled) {
+                    return;
+                }
+
+                addMessage(message, "user");
+                input.value = "";
+                input.disabled = true;
+                sendButton.disabled = true;
+                sendButton.textContent = "…";
+
+                const pending = addMessage("Checking your account…", "bot");
+
+                try {
+                    const response = await fetch(endpoint, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ message })
+                    });
+
+                    const data = await response.json();
+                    pending.remove();
+
+                    if (!response.ok) {
+                        addMessage(
+                            data.reply || "I couldn’t process that. Please try again.",
+                            "bot assistant-message-error"
+                        );
+                        return;
+                    }
+
+                    addMessage(data.reply, "bot");
+                } catch (error) {
+                    pending.remove();
+                    addMessage(
+                        "I couldn’t reach the assistant. Please refresh the page and try again.",
+                        "bot assistant-message-error"
+                    );
+                } finally {
+                    input.disabled = false;
+                    sendButton.disabled = false;
+                    sendButton.textContent = "Send";
+                    input.focus();
+                }
+            }
+
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                sendQuestion(input.value);
+            });
+
+            card.querySelectorAll(".assistant-suggestions button").forEach((button) => {
+                button.addEventListener("click", () => {
+                    sendQuestion(button.dataset.prompt || button.textContent);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

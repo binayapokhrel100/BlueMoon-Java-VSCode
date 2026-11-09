@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Security Settings | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+</head>
+<body class="resident-app">
+<div class="resident-layout">
+
+    <div th:replace="~{fragments/resident-sidebar :: sidebar('security')}"></div>
+
+    <main class="resident-main">
+        <header class="resident-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/resident}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Security Settings</strong>
+            </div>
+            <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="resident-content security-page-content">
+            <h1>Security Settings</h1>
+
+            <section class="security-card">
+                <h2>Password</h2>
+
+                <div class="security-setting-row">
+                    <span class="security-setting-icon">♙</span>
+                    <div class="security-setting-copy">
+                        <strong>Account password</strong>
+                        <small>Your password is stored securely.</small>
+                    </div>
+                </div>
+
+                <form class="security-password-form"
+                      th:action="@{/resident/security/password}"
+                      method="post">
+
+                    <div class="security-password-field">
+                        <label for="currentPassword">Current password</label>
+                        <input id="currentPassword"
+                               name="currentPassword"
+                               type="password"
+                               autocomplete="current-password"
+                               required>
+                    </div>
+
+                    <div class="security-password-field">
+                        <label for="newPassword">New password</label>
+                        <input id="newPassword"
+                               name="newPassword"
+                               type="password"
+                               minlength="8"
+                               maxlength="64"
+                               autocomplete="new-password"
+                               required>
+                        <small>Use at least 8 characters.</small>
+                    </div>
+
+                    <div class="security-password-field">
+                        <label for="confirmPassword">Confirm new password</label>
+                        <input id="confirmPassword"
+                               name="confirmPassword"
+                               type="password"
+                               minlength="8"
+                               maxlength="64"
+                               autocomplete="new-password"
+                               required>
+                    </div>
+
+                    <p class="security-form-message error"
+                       th:if="${passwordError}"
+                       th:text="${passwordError}"
+                       role="alert"></p>
+
+                    <p class="security-form-message success"
+                       th:if="${passwordSuccess}"
+                       th:text="${passwordSuccess}"
+                       role="status"></p>
+
+                    <button class="security-submit-button" type="submit">
+                        Change Password
+                    </button>
+                </form>
+            </section>
+
+            <section class="security-card">
+                <h2>Recent Login Activity</h2>
+
+                <div class="login-activity-list"
+                     th:if="${loginEvents != null and !#lists.isEmpty(loginEvents)}">
+                    <article class="login-activity-row"
+                             th:each="event : ${loginEvents}">
+                        <span class="login-activity-icon"
+                              th:classappend="${event.success
+                                  ? ' login-success'
+                                  : ' login-failed'}"
+                              th:text="${event.success ? '✓' : '!'}">✓</span>
+
+                        <div class="login-activity-copy">
+                            <strong>
+                                <span th:text="${event.deviceName != null
+                                    ? event.deviceName
+                                    : 'Unknown device'}">
+                                    Device
+                                </span>
+                                <span th:if="${event.browserName != null
+                                    and !#strings.isEmpty(event.browserName)}"
+                                      th:text="| — ${event.browserName}|">
+                                    — Browser
+                                </span>
+                            </strong>
+
+                            <small>
+                                <span th:text="${event.locationLabel != null
+                                    ? event.locationLabel
+                                    : 'Location unavailable'}">
+                                    Location unavailable
+                                </span>
+                                <span th:if="${event.createdAt != null}"
+                                      th:text="| · ${#temporals.format(
+                                          event.createdAt,
+                                          'MMM d, yyyy h:mm a')}|">
+                                    · Nov 6, 2026 8:45 PM
+                                </span>
+                            </small>
+                        </div>
+
+                        <span class="login-event-status"
+                              th:classappend="${event.success
+                                  ? ' login-success-label'
+                                  : ' login-failed-label'}"
+                              th:text="${event.success
+                                  ? 'Successful'
+                                  : 'Unsuccessful'}">
+                            Successful
+                        </span>
+                    </article>
+                </div>
+
+                <div class="security-empty-state"
+                     th:if="${loginEvents == null or #lists.isEmpty(loginEvents)}">
+                    <p>No login activity has been recorded for this account yet.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

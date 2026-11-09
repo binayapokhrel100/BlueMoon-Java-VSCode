@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payment Management | Blue Moon Apartments</title>
+
+    <link rel="stylesheet" th:href="@{/css/admin-payments.css}">
+</head>
+
+<body>
+    <div class="payments-layout">
+
+        <aside th:replace="~{fragments/admin-sidebar :: sidebar('payments')}"></aside>
+
+        <main class="payments-main">
+            <header class="payments-topbar">
+                <div class="payments-breadcrumbs">
+                    <a th:href="@{/admin}">Blue Moon Apartments</a>
+                    <span aria-hidden="true">›</span>
+                    <strong>Payment Management</strong>
+                </div>
+                <a class="payments-signout" th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="payments-content">
+                <section class="payments-page-heading">
+                    <p class="payments-eyebrow">FINANCIAL RECORDS</p>
+                    <h1>Payment Management</h1>
+                    <p class="payments-intro">
+                        Review confirmed and pending payment records. This page is read-only
+                        and does not charge, refund, or edit payments.
+                    </p>
+                    <a class="button secondary" th:href="@{/admin/billing/charges}">
+                        Manage Monthly Charges
+                    </a>
+                </section>
+
+                <section class="payments-stats" aria-label="Payment summary">
+                    <article class="payments-stat-card payments-stat-blue">
+                        <span class="payments-stat-label">All Payment Records</span>
+                        <strong class="payments-stat-value" th:text="${summary.allPaymentRecords()}">0</strong>
+                        <span class="payments-stat-caption">Records in the payment ledger</span>
+                    </article>
+
+                    <article class="payments-stat-card payments-stat-green">
+                        <span class="payments-stat-label">Confirmed Payments</span>
+                        <strong class="payments-stat-value" th:text="${summary.confirmedPayments()}">0</strong>
+                        <span class="payments-stat-caption">Payments marked confirmed</span>
+                    </article>
+
+                    <article class="payments-stat-card payments-stat-blue">
+                        <span class="payments-stat-label">Confirmed Total</span>
+                        <strong class="payments-stat-value"
+                            th:text="${'$' + #numbers.formatDecimal(summary.confirmedTotal(), 1, 'COMMA', 2, 'POINT')}">
+                            $0.00
+                        </strong>
+                        <span class="payments-stat-caption">Across all confirmed records</span>
+                    </article>
+
+                    <article class="payments-stat-card payments-stat-purple">
+                        <span class="payments-stat-label">Collected This Month</span>
+                        <strong class="payments-stat-value"
+                            th:text="${'$' + #numbers.formatDecimal(summary.collectedThisMonth(), 1, 'COMMA', 2, 'POINT')}">
+                            $0.00
+                        </strong>
+                        <span class="payments-stat-caption">Based on the actual payment date</span>
+                    </article>
+                </section>
+
+                <p class="payments-period-note">
+                    Current month:
+                    <strong th:text="${currentMonth}">November 2026</strong>.
+                    Monthly collections use the actual paid date, not the billing month.
+                    The table displays up to 200 recent records before filters are applied.
+                </p>
+
+                <section class="payments-panel">
+                    <div class="payments-panel-heading">
+                        <div>
+                            <p class="payments-eyebrow">LEDGER</p>
+                            <h2>Payment History</h2>
+                            <p class="payments-panel-description">
+                                Search and filter recorded payment activity.
+                            </p>
+                        </div>
+                    </div>
+
+                    <form class="payments-filters" method="get" th:action="@{/admin/payments}">
+                        <label class="payments-field payments-search-field">
+                            <span>Search payments</span>
+                            <input type="search" name="search"
+                                placeholder="Resident, email, confirmation number, or method" th:value="${search}">
+                        </label>
+
+                        <label class="payments-field payments-status-field">
+                            <span>Payment status</span>
+                            <select name="status">
+                                <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                                <option value="confirmed" th:selected="${status == 'confirmed'}">Confirmed</option>
+                                <option value="pending" th:selected="${status == 'pending'}">Pending</option>
+                                <option value="failed" th:selected="${status == 'failed'}">Failed</option>
+                                <option value="refunded" th:selected="${status == 'refunded'}">Refunded</option>
+                            </select>
+                        </label>
+
+                        <div class="payments-filter-actions">
+                            <button class="payments-button payments-button-primary" type="submit">
+                                Apply filters
+                            </button>
+                            <a class="payments-button payments-button-secondary" th:href="@{/admin/payments}">
+                                Clear
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="payments-results-bar">
+                        <span>
+                            Showing
+                            <strong th:text="${#lists.size(payments)}">0</strong>
+                            payment records
+                        </span>
+
+                        <a class="payments-button payments-button-secondary payments-export"
+                            th:href="@{/admin/payments/export.csv(search=${search}, status=${status})}">
+                            <span aria-hidden="true">↓</span>
+                            Download filtered CSV
+                        </a>
+                    </div>
+
+                    <div class="payments-table-wrap">
+                        <table class="payments-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Resident</th>
+                                    <th scope="col">Amount</th>
+                                    <th scope="col">Billing month</th>
+                                    <th scope="col">Payment method</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Confirmation</th>
+                                    <th scope="col">Paid at (UTC)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="payment : ${payments}">
+                                    <td>
+                                        <span class="payments-resident-name"
+                                            th:text="${payment.residentName()}">Resident Name</span>
+                                        <span class="payments-resident-email"
+                                            th:text="${payment.residentEmail()}">resident@example.com</span>
+                                    </td>
+                                    <td class="payments-amount"
+                                        th:text="${'$' + #numbers.formatDecimal(payment.amount(), 1, 'COMMA', 2, 'POINT')}">
+                                        $0.00
+                                    </td>
+                                    <td th:text="${#temporals.format(payment.paymentMonth(), 'MMM yyyy')}">
+                                        Nov 2026
+                                    </td>
+                                    <td th:text="${payment.paymentMethod()}">Card</td>
+                                    <td>
+                                        <span class="payments-status"
+                                            th:classappend="${payment.status() != null ? ' status-' + #strings.toLowerCase(payment.status()) : ' status-unknown'}"
+                                            th:text="${payment.status() != null ? payment.status() : 'Unknown'}">
+                                            Confirmed
+                                        </span>
+                                    </td>
+                                    <td class="payments-confirmation" th:text="${payment.confirmationNumber()}">
+                                        BMP-000000</td>
+                                    <td th:text="${#temporals.format(payment.paidAt(), 'MMM d, yyyy h:mm a')}">
+                                        Nov 7, 2026 12:00 AM
+                                    </td>
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(payments)}">
+                                    <td class="payments-empty" colspan="7">
+                                        <span class="payments-empty-icon" aria-hidden="true">⌕</span>
+                                        <strong>No payment records found</strong>
+                                        <span>Try changing your search or status filter.</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="payments-readonly-note">
+                        <span class="payments-note-icon" aria-hidden="true">i</span>
+                        <p>
+                            This page is read-only. Recording payments or processing refunds
+                            requires a separate audited billing workflow.
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Account | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-account.css}">
+</head>
+<body>
+<div class="admin-layout">
+
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar('account')}"></aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span class="breadcrumb-separator">›</span>
+                <strong>My Account</strong>
+            </div>
+            <a th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="account-page">
+            <section class="page-heading">
+                <p class="eyebrow">ACCOUNT SETTINGS</p>
+                <h1>My Account</h1>
+                <p>View your administrator profile and manage your account security.</p>
+            </section>
+
+            <div class="feedback success"
+                 th:if="${successMessage != null}"
+                 th:text="${successMessage}">
+                Your password was changed.
+            </div>
+
+            <div class="feedback error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}">
+                Please check the information and try again.
+            </div>
+
+            <section class="account-card">
+                <div class="card-heading">
+                    <div>
+                        <p class="eyebrow">PROFILE</p>
+                        <h2>Account Information</h2>
+                    </div>
+                    <span class="profile-mark">BM</span>
+                </div>
+
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <span>Full Name</span>
+                        <strong th:text="${adminName != null ? adminName : 'Blue Moon Administrator'}">
+                            Blue Moon Administrator
+                        </strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <span>Employee ID</span>
+                        <strong th:text="${employeeId != null ? employeeId : 'BM-EMP-00001'}">
+                            BM-EMP-00001
+                        </strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <span>Work Email</span>
+                        <a th:if="${adminEmail != null}"
+                           th:href="'mailto:' + ${adminEmail}"
+                           th:text="${adminEmail}">
+                            admin@bluemoonapartments.com
+                        </a>
+                        <strong th:unless="${adminEmail != null}">
+                            admin@bluemoonapartments.com
+                        </strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <span>Administrator Role</span>
+                        <strong th:text="${adminRole != null ? adminRole : 'Super Admin'}">
+                            Super Admin
+                        </strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="password-section">
+                <div class="section-heading">
+                    <p class="eyebrow">ACCOUNT SECURITY</p>
+                    <h2>Change Password</h2>
+                    <p>
+                        Enter your current password and choose a new secure password.
+                        After changing it, you will need to sign in again.
+                    </p>
+                </div>
+
+                <form class="password-card"
+                      method="post"
+                      th:action="@{/admin/account/change-password}"
+                      th:object="${changePasswordForm}">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}"
+                           th:if="${_csrf != null}">
+
+                    <label class="field">
+                        <span>Current Password</span>
+                        <div class="password-input">
+                            <input type="password"
+                                   th:field="*{currentPassword}"
+                                   autocomplete="current-password"
+                                   required>
+                            <button class="password-toggle"
+                                    type="button"
+                                    aria-label="Show current password"
+                                    onclick="togglePassword(this)">
+                                ◉
+                            </button>
+                        </div>
+                    </label>
+
+                    <label class="field">
+                        <span>New Password</span>
+                        <div class="password-input">
+                            <input type="password"
+                                   th:field="*{newPassword}"
+                                   autocomplete="new-password"
+                                   required>
+                            <button class="password-toggle"
+                                    type="button"
+                                    aria-label="Show new password"
+                                    onclick="togglePassword(this)">
+                                ◉
+                            </button>
+                        </div>
+                    </label>
+
+                    <label class="field">
+                        <span>Confirm New Password</span>
+                        <div class="password-input">
+                            <input type="password"
+                                   th:field="*{confirmNewPassword}"
+                                   autocomplete="new-password"
+                                   required>
+                            <button class="password-toggle"
+                                    type="button"
+                                    aria-label="Show password confirmation"
+                                    onclick="togglePassword(this)">
+                                ◉
+                            </button>
+                        </div>
+                    </label>
+
+                    <p class="password-hint">
+                        Use 12–72 UTF-8 bytes with an uppercase letter, a lowercase
+                        letter, a number, and a special character.
+                    </p>
+
+                    <button class="button primary full-width" type="submit">
+                        Change Password
+                    </button>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    function togglePassword(button) {
+        const input = button.parentElement.querySelector("input");
+        input.type = input.type === "password" ? "text" : "password";
+        button.setAttribute(
+            "aria-label",
+            input.type === "password" ? "Show password" : "Hide password"
+        );
+    }
+</script>
+</body>
+</html>

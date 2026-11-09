@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maintenance Management | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-maintenance.css}">
+</head>
+<body>
+<div class="maintenance-layout">
+
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar('maintenance')}"></aside>
+
+    <main class="maintenance-main">
+        <header class="maintenance-topbar">
+            <div class="maintenance-breadcrumbs">
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span aria-hidden="true">›</span>
+                <strong>Maintenance Management</strong>
+            </div>
+            <a class="maintenance-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="maintenance-content">
+            <section class="maintenance-heading">
+                <p class="maintenance-eyebrow">PROPERTY OPERATIONS</p>
+                <h1>Maintenance Management</h1>
+                <p>
+                    Review resident requests, assign technicians, schedule work,
+                    and record status updates.
+                </p>
+            </section>
+
+            <section class="maintenance-stats" aria-label="Maintenance summary">
+                <article class="maintenance-stat-card">
+                    <span>All Requests</span>
+                    <strong th:text="${summary.allRequests()}">0</strong>
+                    <small>Recorded maintenance requests</small>
+                </article>
+
+                <article class="maintenance-stat-card maintenance-stat-orange">
+                    <span>Open Requests</span>
+                    <strong th:text="${summary.openRequests()}">0</strong>
+                    <small>Awaiting completion or cancellation</small>
+                </article>
+
+                <article class="maintenance-stat-card maintenance-stat-green">
+                    <span>Completed Requests</span>
+                    <strong th:text="${summary.completedRequests()}">0</strong>
+                    <small>Marked completed</small>
+                </article>
+            </section>
+
+            <nav class="maintenance-tabs" aria-label="Maintenance workflows">
+                <a th:href="@{/admin/maintenance(tab='directory')}"
+                   th:classappend="${tab == 'directory' ? ' active' : ''}">
+                    Request Directory
+                </a>
+                <a th:href="@{/admin/maintenance(tab='update', requestId=${selectedRequest != null ? selectedRequest.id() : null})}"
+                   th:classappend="${tab == 'update' ? ' active' : ''}">
+                    Update a Request
+                </a>
+            </nav>
+
+            <div class="maintenance-alert maintenance-alert-success"
+                 th:if="${successMessage != null}"
+                 th:text="${successMessage}">
+                Maintenance request updated.
+            </div>
+
+            <div class="maintenance-alert maintenance-alert-error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}">
+                Please correct the form and try again.
+            </div>
+
+            <section th:if="${tab == 'directory'}" class="maintenance-section">
+                <form class="maintenance-filters"
+                      method="get"
+                      th:action="@{/admin/maintenance}">
+                    <input type="hidden" name="tab" value="directory">
+
+                    <label class="maintenance-field maintenance-search">
+                        <span>Search maintenance</span>
+                        <input type="search"
+                               name="search"
+                               th:value="${search}"
+                               placeholder="Request number, resident, unit, or category">
+                    </label>
+
+                    <label class="maintenance-field">
+                        <span>Status</span>
+                        <select name="status">
+                            <option value="all" th:selected="${status == 'all'}">All statuses</option>
+                            <option value="Submitted" th:selected="${status == 'Submitted'}">Submitted</option>
+                            <option value="Scheduled" th:selected="${status == 'Scheduled'}">Scheduled</option>
+                            <option value="In Progress" th:selected="${status == 'In Progress'}">In Progress</option>
+                            <option value="Completed" th:selected="${status == 'Completed'}">Completed</option>
+                            <option value="Cancelled" th:selected="${status == 'Cancelled'}">Cancelled</option>
+                        </select>
+                    </label>
+
+                    <label class="maintenance-field">
+                        <span>Urgency</span>
+                        <select name="urgency">
+                            <option value="all" th:selected="${urgency == 'all'}">All urgencies</option>
+                            <option value="Low" th:selected="${urgency == 'Low'}">Low</option>
+                            <option value="Medium" th:selected="${urgency == 'Medium'}">Medium</option>
+                            <option value="High" th:selected="${urgency == 'High'}">High</option>
+                            <option value="Emergency" th:selected="${urgency == 'Emergency'}">Emergency</option>
+                        </select>
+                    </label>
+
+                    <div class="maintenance-filter-actions">
+                        <button class="maintenance-button maintenance-button-primary" type="submit">
+                            Apply filters
+                        </button>
+                        <a class="maintenance-button maintenance-button-secondary"
+                           th:href="@{/admin/maintenance}">
+                            Clear
+                        </a>
+                    </div>
+                </form>
+
+                <div class="maintenance-results">
+                    <span>
+                        Showing
+                        <strong th:text="${#lists.size(requests)}">0</strong>
+                        recent requests (up to 200)
+                    </span>
+                </div>
+
+                <div class="maintenance-table-wrap">
+                    <table class="maintenance-table">
+                        <thead>
+                        <tr>
+                            <th>Request</th>
+                            <th>Resident</th>
+                            <th>Unit</th>
+                            <th>Category</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Technician</th>
+                            <th>Created (UTC)</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="request : ${requests}">
+                            <td class="maintenance-request-number"
+                                th:text="${request.requestNumber()}">MR-0000</td>
+                            <td th:text="${request.residentName()}">Resident Name</td>
+                            <td th:text="${request.unitNumber()}">A101</td>
+                            <td th:text="${request.category()}">Plumbing</td>
+                            <td>
+                                <span class="maintenance-urgency"
+                                      th:classappend="${' urgency-' + #strings.toLowerCase(request.urgency())}"
+                                      th:text="${request.urgency()}">Medium</span>
+                            </td>
+                            <td>
+                                <span class="maintenance-status"
+                                      th:classappend="${' status-' + #strings.toLowerCase(#strings.replace(request.status(), ' ', '-'))}"
+                                      th:text="${request.status()}">Submitted</span>
+                            </td>
+                            <td th:text="${request.technicianName() != null ? request.technicianName() : 'Unassigned'}">
+                                Unassigned
+                            </td>
+                            <td th:text="${#temporals.format(request.createdAt(), 'MMM d, yyyy · h:mm a')}">
+                                Oct 17, 2026 · 12:05 AM
+                            </td>
+                            <td>
+                                <a class="maintenance-row-action"
+                                   th:href="@{/admin/maintenance(tab='update', requestId=${request.id()})}">
+                                    Update
+                                </a>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(requests)}">
+                            <td colspan="9" class="maintenance-empty">
+                                <strong>No maintenance requests found</strong>
+                                <span>Try changing the search or filters.</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section th:if="${tab == 'update'}" class="maintenance-section">
+                <div class="maintenance-section-heading">
+                    <p class="maintenance-eyebrow">REQUEST WORKFLOW</p>
+                    <h2>Update a Request</h2>
+                    <p>Select a request, review its details, and record the latest update.</p>
+                </div>
+
+                <form class="maintenance-request-picker"
+                      method="get"
+                      th:action="@{/admin/maintenance}">
+                    <input type="hidden" name="tab" value="update">
+                    <label class="maintenance-field">
+                        <span>Select a request</span>
+                        <select name="requestId" onchange="this.form.submit()">
+                            <option th:each="request : ${requests}"
+                                    th:value="${request.id()}"
+                                    th:selected="${selectedRequest != null and selectedRequest.id() == request.id()}"
+                                    th:text="${request.requestNumber() + ' · Unit ' + request.unitNumber() + ' · ' + request.category()}">
+                                MR-0000 · Unit A101 · Plumbing
+                            </option>
+                        </select>
+                    </label>
+                </form>
+
+                <div th:if="${selectedRequest == null}" class="maintenance-empty-card">
+                    <strong>No request is available to update.</strong>
+                    <span>There may be no requests yet, or the selected request is outside the recent list.</span>
+                </div>
+
+                <div th:if="${selectedRequest != null}">
+                    <article class="maintenance-request-card">
+                        <div class="maintenance-request-card-heading">
+                            <div>
+                                <span class="maintenance-request-number"
+                                      th:text="${selectedRequest.requestNumber()}">MR-0000</span>
+                                <span class="maintenance-status"
+                                      th:classappend="${' status-' + #strings.toLowerCase(#strings.replace(selectedRequest.status(), ' ', '-'))}"
+                                      th:text="${selectedRequest.status()}">Submitted</span>
+                            </div>
+                            <span class="maintenance-unit-chip"
+                                  th:text="${'Unit ' + selectedRequest.unitNumber()}">Unit A101</span>
+                        </div>
+
+                        <div class="maintenance-detail-grid">
+                            <div>
+                                <span>Resident</span>
+                                <strong th:text="${selectedRequest.residentName()}">Resident Name</strong>
+                            </div>
+                            <div>
+                                <span>Category</span>
+                                <strong th:text="${selectedRequest.category()}">Plumbing</strong>
+                            </div>
+                            <div>
+                                <span>Urgency</span>
+                                <strong th:text="${selectedRequest.urgency()}">Medium</strong>
+                            </div>
+                            <div>
+                                <span>Location</span>
+                                <strong th:text="${selectedRequest.locationDetail() != null and !selectedRequest.locationDetail().isBlank()
+                                    ? selectedRequest.locationDetail()
+                                    : 'Not provided'}">
+                                    Not provided
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="maintenance-description">
+                            <span>Description</span>
+                            <p th:text="${selectedRequest.description()}">Request description</p>
+                        </div>
+
+                        <div class="maintenance-created"
+                             th:text="${'Submitted ' + #temporals.format(selectedRequest.createdAt(), 'MMM d, yyyy · h:mm a') + ' UTC'}">
+                            Submitted Oct 17, 2026 · 12:05 AM UTC
+                        </div>
+                    </article>
+
+                    <form class="maintenance-update-form"
+                          method="post"
+                          th:action="@{/admin/maintenance/update}"
+                          th:object="${maintenanceUpdateForm}">
+                        <input type="hidden" th:field="*{requestId}">
+
+                        <div class="maintenance-form-grid">
+                            <label class="maintenance-field">
+                                <span>Change status</span>
+                                <select th:field="*{status}" required>
+                                    <option value="Submitted">Submitted</option>
+                                    <option value="Scheduled">Scheduled</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </label>
+
+                            <label class="maintenance-field">
+                                <span>Assigned technician</span>
+                                <input type="text"
+                                       th:field="*{technicianName}"
+                                       maxlength="150"
+                                       placeholder="Enter technician name">
+                            </label>
+                        </div>
+
+                        <p class="maintenance-form-hint">
+                            Appointment details are saved when the status is Scheduled.
+                        </p>
+
+                        <div class="maintenance-appointment-grid">
+                            <label class="maintenance-field">
+                                <span>Appointment date</span>
+                                <input type="date" th:field="*{appointmentDate}">
+                            </label>
+
+                            <label class="maintenance-field">
+                                <span>Start time</span>
+                                <input type="time" th:field="*{startTime}">
+                            </label>
+
+                            <label class="maintenance-field">
+                                <span>End time</span>
+                                <input type="time" th:field="*{endTime}">
+                            </label>
+                        </div>
+
+                        <label class="maintenance-field maintenance-note-field">
+                            <span>Update note <b>*</b></span>
+                            <textarea th:field="*{message}"
+                                      rows="4"
+                                      maxlength="2000"
+                                      required
+                                      placeholder="Explain the maintenance update to the resident"></textarea>
+                            <small>Write a clear update that can be included in the request history.</small>
+                        </label>
+
+                        <button class="maintenance-button maintenance-button-primary" type="submit">
+                            Save Maintenance Update
+                        </button>
+                    </form>
+
+                    <section class="maintenance-history">
+                        <div class="maintenance-history-heading">
+                            <div>
+                                <p class="maintenance-eyebrow">AUDIT TRAIL</p>
+                                <h2>Request History</h2>
+                            </div>
+                            <span th:text="${#lists.size(requestHistory) + ' updates'}">0 updates</span>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(requestHistory)}" class="maintenance-history-empty">
+                            No additional updates have been recorded for this request yet.
+                        </div>
+
+                        <article class="maintenance-history-item"
+                                 th:each="entry : ${requestHistory}">
+                            <span class="maintenance-history-dot"></span>
+                            <div class="maintenance-history-body">
+                                <div class="maintenance-history-title">
+                                    <strong th:text="${entry.status()}">Submitted</strong>
+                                    <time th:text="${#temporals.format(entry.createdAt(), 'MMM d, yyyy · h:mm a') + ' UTC'}">
+                                        Oct 17, 2026 · 12:05 AM UTC
+                                    </time>
+                                </div>
+                                <p th:text="${entry.message()}">Update details</p>
+                            </div>
+                        </article>
+                    </section>
+                </div>
+            </section>
+
+            <p class="maintenance-timezone-note">
+                Appointment times use the property’s local clock. Request history timestamps are displayed in UTC.
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

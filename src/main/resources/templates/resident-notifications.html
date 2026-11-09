@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notifications | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+</head>
+<body class="resident-app">
+<div class="resident-layout">
+
+    <div th:replace="~{fragments/resident-sidebar :: sidebar('notifications')}"></div>
+
+    <main class="resident-main">
+        <header class="resident-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/resident}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Notifications</strong>
+            </div>
+            <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="resident-content notifications-page-content">
+            <section class="notifications-heading">
+                <div>
+                    <h1>Notifications</h1>
+                    <p>Updates about your account and community</p>
+                </div>
+                <span class="notifications-count"
+                      th:text="${notifications != null ? #lists.size(notifications) + ' notifications' : '0 notifications'}">
+                    0 notifications
+                </span>
+            </section>
+
+            <section class="notification-list"
+                     aria-label="Your notifications"
+                     th:if="${notifications != null and !#lists.isEmpty(notifications)}">
+
+                <article class="notification-row"
+                         th:each="notification : ${notifications}"
+                         th:classappend="${notification.alert ? ' notification-alert' : ''}">
+
+                    <span class="notification-icon"
+                          th:classappend="${#strings.toLowerCase(notification.notificationType) == 'payment' ? ' notification-payment' : (#strings.toLowerCase(notification.notificationType) == 'maintenance' ? ' notification-maintenance' : (#strings.toLowerCase(notification.notificationType) == 'security' ? ' notification-security' : ' notification-general'))}">
+                        <span th:if="${#strings.toLowerCase(notification.notificationType) == 'payment'}">▤</span>
+                        <span th:if="${#strings.toLowerCase(notification.notificationType) == 'maintenance'}">⚒</span>
+                        <span th:if="${#strings.toLowerCase(notification.notificationType) == 'security'}">⬡</span>
+                        <span th:if="${#strings.toLowerCase(notification.notificationType) != 'payment'
+                                      and #strings.toLowerCase(notification.notificationType) != 'maintenance'
+                                      and #strings.toLowerCase(notification.notificationType) != 'security'}">♧</span>
+                    </span>
+
+                    <div class="notification-copy">
+                        <div class="notification-title-line">
+                            <h2 th:text="${notification.title}">Notification title</h2>
+                            <span class="notification-unread-dot"
+                                  th:if="${!notification.read}"
+                                  aria-label="Unread"></span>
+                            <span class="notification-alert-label"
+                                  th:if="${notification.alert}">Alert</span>
+                        </div>
+
+                        <p th:text="${notification.message}">
+                            Notification details appear here.
+                        </p>
+
+                        <time th:if="${notification.createdAt != null}"
+                              th:text="${#temporals.format(notification.createdAt, 'MMM d, yyyy h:mm a')}">
+                            Sep 10, 2026 9:00 AM
+                        </time>
+                    </div>
+                </article>
+            </section>
+
+            <section class="notifications-empty"
+                     th:if="${notifications == null or #lists.isEmpty(notifications)}">
+                <span>♧</span>
+                <h2>You’re all caught up</h2>
+                <p>New account and community notifications will appear here.</p>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

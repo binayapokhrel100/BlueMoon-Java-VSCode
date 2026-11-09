@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lease &amp; Move-Out | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-lease-moveout.css}">
+</head>
+
+<body class="admin-app">
+<div class="admin-layout">
+
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span>›</span>
+                <a th:href="@{/admin/tenants}">Tenant Management</a>
+                <span>›</span>
+                <strong>Lease &amp; Move-Out</strong>
+            </div>
+            <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="admin-content moveout-page">
+
+            <div class="admin-alert success"
+                 th:if="${successMessage != null}"
+                 th:text="${successMessage}"
+                 role="status"></div>
+
+            <div class="admin-alert error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}"
+                 role="alert"></div>
+
+            <section class="tenant-page-heading">
+                <div>
+                    <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
+                    <h1>Tenant Management</h1>
+                    <p>Manage resident information, lease details, and apartment assignments.</p>
+                </div>
+            </section>
+
+            <section class="tenant-workflow">
+                <label for="tenantWorkflow">Select Tenant Workflow</label>
+                <select id="tenantWorkflow"
+                        th:data-directory-url="@{/admin/tenants}"
+                        th:data-add-url="@{/admin/tenants/add}"
+                        th:data-move-out-url="@{/admin/tenants/move-out}">
+                    <option value="directory">Resident Directory</option>
+                    <option value="add">Add Resident</option>
+                    <option value="edit">Edit Resident / Assignment</option>
+                    <option value="lease" selected>Lease &amp; Move-Out</option>
+                    <option value="archive" disabled>Remove / Archive Tenant — coming later</option>
+                    <option value="renewal" disabled>Lease Renewal — coming later</option>
+                    <option value="transfer" disabled>Apartment Transfer — coming later</option>
+                    <option value="inspection" disabled>Move-Out Inspection — coming later</option>
+                    <option value="deposit-settlement" disabled>Security Deposit Settlement — coming later</option>
+                    <option value="tenant-history" disabled>Tenant History — coming later</option>
+                </select>
+            </section>
+
+            <section class="tenant-stat-grid">
+                <article class="tenant-stat-card">
+                    <span>Resident Accounts</span>
+                    <strong th:text="${residentAccounts != null ? residentAccounts : '—'}">—</strong>
+                    <small>All resident accounts</small>
+                </article>
+
+                <article class="tenant-stat-card tenant-stat-green">
+                    <span>Active Residents</span>
+                    <strong th:text="${activeResidents != null ? activeResidents : '—'}">—</strong>
+                    <small>Accounts currently active</small>
+                </article>
+
+                <article class="tenant-stat-card tenant-stat-blue">
+                    <span>Residents with Active Lease</span>
+                    <strong th:text="${activeLeases != null ? #lists.size(activeLeases) : 0}">0</strong>
+                    <small>Available for move-out processing</small>
+                </article>
+            </section>
+
+            <div class="moveout-notice">
+                <strong>Move-out takes effect immediately.</strong>
+                It deactivates the resident’s account and releases the apartment.
+                It does not automatically issue a refund, settle an outstanding balance,
+                or calculate lease-break penalties.
+            </div>
+
+            <section class="admin-panel moveout-card">
+                <h2>Lease Termination / Move-Out</h2>
+                <p class="moveout-intro">
+                    Select a resident with an active lease, review the lease information,
+                    and record the reason for ending the tenancy.
+                </p>
+
+                <div class="moveout-empty"
+                     th:if="${activeLeases == null or #lists.isEmpty(activeLeases)}">
+                    There are no active resident leases available for move-out.
+                </div>
+
+                <form th:if="${activeLeases != null and !#lists.isEmpty(activeLeases)}"
+                      th:action="@{/admin/tenants/move-out}"
+                      method="post">
+
+                    <div class="moveout-field">
+                        <label for="leaseId">Select tenant with an active lease</label>
+                        <select id="leaseId" name="leaseId" required>
+                            <option th:each="lease : ${activeLeases}"
+                                    th:value="${lease.leaseId}"
+                                    th:text="|${lease.residentName()} · Unit ${lease.unitNumber}|"
+                                    th:attr="data-resident=${lease.residentName()},
+                                             data-email=${lease.email},
+                                             data-unit=${lease.unitNumber},
+                                             data-start=${lease.startDate},
+                                             data-end=${lease.endDate},
+                                             data-rent=${lease.monthlyRent},
+                                             data-deposit=${lease.securityDeposit}">
+                                Resident · Unit A101
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="moveout-summary" aria-live="polite">
+                        <div class="moveout-summary-item">
+                            <span>Resident</span>
+                            <strong id="summaryResident">—</strong>
+                        </div>
+                        <div class="moveout-summary-item">
+                            <span>Email</span>
+                            <strong id="summaryEmail">—</strong>
+                        </div>
+                        <div class="moveout-summary-item">
+                            <span>Apartment</span>
+                            <strong id="summaryUnit">—</strong>
+                        </div>
+                        <div class="moveout-summary-item">
+                            <span>Lease period</span>
+                            <strong id="summaryPeriod">—</strong>
+                        </div>
+                        <div class="moveout-summary-item">
+                            <span>Monthly rent</span>
+                            <strong id="summaryRent">—</strong>
+                        </div>
+                        <div class="moveout-summary-item">
+                            <span>Recorded security deposit</span>
+                            <strong id="summaryDeposit">—</strong>
+                        </div>
+                    </div>
+
+                    <h2>Complete Move-Out</h2>
+
+                    <div class="moveout-field">
+                        <label for="reason">Reason for lease termination</label>
+                        <textarea id="reason"
+                                  name="reason"
+                                  maxlength="2000"
+                                  required
+                                  placeholder="Example: Resident requested early termination and returned the keys."></textarea>
+                        <small class="moveout-help">
+                            Record a clear reason for the account and lease history.
+                        </small>
+                    </div>
+
+                    <p class="moveout-help">
+                        Effective date: today. The original contractual lease end date will remain in the lease history.
+                    </p>
+
+                    <label class="moveout-confirm">
+                        <input type="checkbox"
+                               name="confirmMoveOut"
+                               value="true"
+                               required>
+                        <span>
+                            I confirm that this move-out is effective today and that the resident’s login should be deactivated.
+                        </span>
+                    </label>
+
+                    <div class="moveout-actions">
+                        <button class="moveout-submit" type="submit">
+                            Terminate Lease &amp; Complete Move-Out
+                        </button>
+                        <a class="moveout-cancel" th:href="@{/admin/tenants}">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    (() => {
+        const workflow = document.getElementById("tenantWorkflow");
+
+        if (workflow) {
+            workflow.addEventListener("change", () => {
+                const destinations = {
+                    directory: workflow.dataset.directoryUrl,
+                    add: workflow.dataset.addUrl,
+                    lease: workflow.dataset.moveOutUrl
+                };
+
+                if (destinations[workflow.value]) {
+                    window.location.href = destinations[workflow.value];
+                    return;
+                }
+
+                if (workflow.value === "edit") {
+                    window.location.href = workflow.dataset.directoryUrl;
+                }
+            });
+        }
+
+        const leaseSelect = document.getElementById("leaseId");
+
+        if (!leaseSelect) {
+            return;
+        }
+
+        const money = value => {
+            const amount = Number(value);
+
+            return Number.isFinite(amount)
+                ? new Intl.NumberFormat("en-US", {
+                    style: "currency",
+                    currency: "USD"
+                }).format(amount)
+                : "—";
+        };
+
+        const formatDate = value => {
+            if (!value) {
+                return "—";
+            }
+
+            const parts = value.split("-");
+
+            if (parts.length !== 3) {
+                return value;
+            }
+
+            return new Date(
+                Number(parts[0]),
+                Number(parts[1]) - 1,
+                Number(parts[2])
+            ).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+            });
+        };
+
+        function updateLeaseSummary() {
+            const option = leaseSelect.selectedOptions[0];
+
+            if (!option) {
+                return;
+            }
+
+            document.getElementById("summaryResident").textContent =
+                option.dataset.resident || "—";
+            document.getElementById("summaryEmail").textContent =
+                option.dataset.email || "—";
+            document.getElementById("summaryUnit").textContent =
+                option.dataset.unit ? `Unit ${option.dataset.unit}` : "—";
+            document.getElementById("summaryPeriod").textContent =
+                `${formatDate(option.dataset.start)} — ${formatDate(option.dataset.end)}`;
+            document.getElementById("summaryRent").textContent =
+                money(option.dataset.rent);
+            document.getElementById("summaryDeposit").textContent =
+                money(option.dataset.deposit);
+        }
+
+        leaseSelect.addEventListener("change", updateLeaseSummary);
+        updateLeaseSummary();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7fb">
+    <title th:text="${projectName} + ' | Resident Portal'">
+        Blue Moon Apartments | Resident Portal
+    </title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+
+<body class="landing-body">
+<main class="landing-shell">
+    <section class="landing-visual" aria-label="Blue Moon resident portal introduction">
+        <div class="visual-shade"></div>
+
+        <div class="visual-brand">
+            <span class="moon-mark" aria-hidden="true">☾</span>
+            <span class="visual-brand-copy">
+                <strong>Blue Moon</strong>
+                <small>RESIDENT PORTAL</small>
+            </span>
+        </div>
+
+        <div class="visual-message">
+            <p class="visual-kicker">WELCOME HOME</p>
+            <h1>Your Home,<br><span>All in One Place.</span></h1>
+            <p class="visual-description">
+                Manage your rent, maintenance requests, community updates,<br class="desktop-break">
+                and more.
+            </p>
+
+            <div class="feature-pills" aria-label="Portal features">
+                <span>Rent Payments</span>
+                <span>Maintenance</span>
+                <span>Community News</span>
+                <span>Secure Access</span>
+            </div>
+
+            <div class="slide-dots" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-access" aria-labelledby="portal-heading">
+        <div class="access-content">
+            <p class="access-eyebrow">BLUE MOON APARTMENTS</p>
+            <h2 id="portal-heading">Sign in to your portal</h2>
+            <p class="access-subtitle">Choose your account type to continue</p>
+
+            <div class="portal-options">
+                <div class="portal-option">
+                    <a class="portal-link" th:href="@{/login}">
+                        <span class="option-icon" aria-hidden="true">♙</span>
+                        <span>A Resident Login</span>
+                        <span class="option-arrow" aria-hidden="true">›</span>
+                    </a>
+                    <p>Access your resident dashboard</p>
+                </div>
+
+                <div class="portal-option">
+                    <a class="portal-link" th:href="@{/admin/login}">
+                        <span class="option-icon admin-icon" aria-hidden="true">◇</span>
+                        <span>Admin Login</span>
+                        <span class="option-arrow" aria-hidden="true">›</span>
+                    </a>
+                    <p>Management portal</p>
+                </div>
+            </div>
+
+            <div class="new-resident-divider">
+                <span>New to Blue Moon?</span>
+            </div>
+
+            <p class="new-resident-copy">
+                New tenant? Create your resident account
+            </p>
+
+            <a class="activate-button" th:href="@{/login}">
+                Activate Resident Account
+            </a>
+
+            <p class="access-footer">
+                Blue Moon Apartments · Resident Portal
+            </p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

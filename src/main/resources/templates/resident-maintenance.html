@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maintenance | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+</head>
+<body class="resident-app">
+<div class="resident-layout">
+
+    <div th:replace="~{fragments/resident-sidebar :: sidebar('maintenance')}"></div>
+
+    <main class="resident-main">
+        <header class="resident-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/resident}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Maintenance</strong>
+            </div>
+            <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="resident-content maintenance-page-content">
+            <div class="maintenance-page-heading">
+                <div>
+                    <h1>Maintenance Requests</h1>
+                    <p>Submit a request and track updates from the property team.</p>
+                </div>
+                <a class="maintenance-new-button" href="#new-request">＋ New Request</a>
+            </div>
+
+            <section class="maintenance-banner">
+                <span class="maintenance-banner-icon">⚒</span>
+                <div>
+                    <h2>Something need fixing?</h2>
+                    <p>Tell us what’s happening and our team will follow up.</p>
+                </div>
+                <a href="#new-request">＋ New Request</a>
+            </section>
+
+            <section class="maintenance-request-list">
+                <div class="maintenance-list-heading">
+                    <h2>My Requests</h2>
+                    <span th:text="${maintenanceRequests != null ? #lists.size(maintenanceRequests) + ' total' : '0 total'}">
+                        0 total
+                    </span>
+                </div>
+
+                <div th:if="${maintenanceRequests != null and !#lists.isEmpty(maintenanceRequests)}">
+                    <article class="maintenance-request-row"
+                             th:each="request : ${maintenanceRequests}">
+                        <span class="maintenance-request-icon">⚒</span>
+
+                        <div class="maintenance-request-details">
+                            <div class="maintenance-request-title">
+                                <h3 th:text="${request.category}">Plumbing</h3>
+                                <span class="maintenance-priority"
+                                      th:text="${request.urgency}">Medium</span>
+                            </div>
+                            <p th:text="${request.description}">
+                                Description of the maintenance issue.
+                            </p>
+                            <small>
+                                <span th:text="${request.locationDetail != null and !#strings.isEmpty(request.locationDetail) ? request.locationDetail : 'Location not specified'}">
+                                    Kitchen
+                                </span>
+                                <span> · </span>
+                                <span th:text="${request.status}">Submitted</span>
+                            </small>
+                        </div>
+
+                        <span class="maintenance-status"
+                              th:text="${request.status}">Submitted</span>
+                    </article>
+                </div>
+
+                <div class="maintenance-empty-state"
+                     th:if="${maintenanceRequests == null or #lists.isEmpty(maintenanceRequests)}">
+                    <span>✓</span>
+                    <h3>No maintenance requests yet</h3>
+                    <p>
+                        When you submit a request, it will appear here with its current status.
+                    </p>
+                </div>
+            </section>
+
+            <section class="maintenance-form-card" id="new-request">
+                <div class="maintenance-list-heading">
+                    <div>
+                        <h2>Submit a request</h2>
+                        <p>Include the location and a clear description so the team can help.</p>
+                    </div>
+                </div>
+
+                <form class="maintenance-request-form"
+                      th:action="@{/resident/maintenance}"
+                      method="post">
+                    <div class="maintenance-form-grid">
+                        <div>
+                            <label for="category">Request type</label>
+                            <select id="category" name="category" required>
+                                <option value="">Choose a request type</option>
+                                <option value="Plumbing">Plumbing</option>
+                                <option value="Electrical">Electrical</option>
+                                <option value="Heating or cooling">Heating or cooling</option>
+                                <option value="Appliance">Appliance</option>
+                                <option value="Pest control">Pest control</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="urgency">Urgency</label>
+                            <select id="urgency" name="urgency" required>
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                                <option value="Emergency">Emergency</option>
+                            </select>
+                        </div>
+
+                        <div class="maintenance-form-full">
+                            <label for="locationDetail">Where is the issue?</label>
+                            <input id="locationDetail"
+                                   name="locationDetail"
+                                   type="text"
+                                   placeholder="For example: kitchen or bathroom">
+                        </div>
+
+                        <div class="maintenance-form-full">
+                            <label for="description">Describe the issue</label>
+                            <textarea id="description"
+                                      name="description"
+                                      rows="4"
+                                      required
+                                      placeholder="Please describe what needs attention"></textarea>
+                        </div>
+                    </div>
+
+                    <button class="maintenance-submit-button" type="submit">
+                        Submit Request
+                    </button>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

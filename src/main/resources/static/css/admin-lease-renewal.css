@@ -1,0 +1,341 @@
+/* Lease renewal page */
+
+.lease-renewal-page {
+    max-width: 1440px;
+}
+
+.lease-renewal-page .tenant-page-heading {
+    margin-bottom: 24px;
+}
+
+.lease-renewal-page .tenant-page-heading h1 {
+    margin-bottom: 8px;
+}
+
+.lease-renewal-page .tenant-workflow {
+    max-width: 720px;
+    margin-bottom: 22px;
+}
+
+.lease-renewal-page .tenant-workflow select,
+.lease-renewal-page .renewal-field select,
+.lease-renewal-page .renewal-field input,
+.lease-renewal-page .renewal-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #cbd9ec;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #172b4d;
+    font: inherit;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.lease-renewal-page .tenant-workflow select,
+.lease-renewal-page .renewal-field select,
+.lease-renewal-page .renewal-field input {
+    min-height: 48px;
+    padding: 0 14px;
+}
+
+.lease-renewal-page .tenant-workflow select:focus,
+.lease-renewal-page .renewal-field select:focus,
+.lease-renewal-page .renewal-field input:focus,
+.lease-renewal-page .renewal-field textarea:focus {
+    outline: none;
+    border-color: #4387ee;
+    box-shadow: 0 0 0 3px rgba(67, 135, 238, 0.16);
+}
+
+.lease-renewal-page .tenant-stat-grid {
+    margin-bottom: 30px;
+}
+
+.renewal-page-heading {
+    margin: 8px 0 18px;
+}
+
+.renewal-page-heading h2 {
+    margin: 0 0 8px;
+    color: #172b4d;
+    font-size: clamp(1.65rem, 2.5vw, 2.1rem);
+    line-height: 1.2;
+}
+
+.renewal-page-heading p:last-child {
+    margin: 0;
+    color: #637b9d;
+    line-height: 1.6;
+}
+
+.renewal-info-banner {
+    margin-bottom: 22px;
+    padding: 16px 18px;
+    border: 1px solid #d7e6fb;
+    border-left: 4px solid #4387ee;
+    border-radius: 12px;
+    background: #f2f7ff;
+    color: #34577f;
+    line-height: 1.65;
+}
+
+.renewal-panel,
+.renewal-history-panel {
+    padding: 26px;
+}
+
+.renewal-panel .admin-panel-heading,
+.renewal-history-panel .admin-panel-heading {
+    margin-bottom: 18px;
+}
+
+.renewal-panel .admin-panel-heading h2,
+.renewal-history-panel .admin-panel-heading h2 {
+    margin: 0 0 6px;
+    color: #172b4d;
+    font-size: 1.25rem;
+}
+
+.renewal-panel .admin-panel-heading p,
+.renewal-history-panel .admin-panel-heading p {
+    margin: 0;
+    color: #7186a4;
+    line-height: 1.5;
+}
+
+.renewal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.renewal-field label {
+    color: #405b7e;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.renewal-field select {
+    appearance: auto;
+}
+
+.renewal-details-card {
+    margin-top: 22px;
+    padding: 22px;
+    border: 1px solid #d8e4f2;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f8fbff 0%, #ffffff 75%);
+}
+
+.renewal-details-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e5edf7;
+}
+
+.renewal-card-label {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: #7990ae;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.renewal-details-heading h3 {
+    margin: 0;
+    color: #172b4d;
+    font-size: 1.35rem;
+}
+
+.renewal-unit-badge {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    border: 1px solid #d5e5fb;
+    border-radius: 999px;
+    background: #edf4ff;
+    color: #285c9f;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.renewal-details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 24px;
+    padding-top: 20px;
+}
+
+.renewal-details-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.renewal-details-grid span {
+    color: #7a8da8;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.renewal-details-grid strong {
+    overflow-wrap: anywhere;
+    color: #203958;
+    font-size: 0.96rem;
+    font-weight: 700;
+}
+
+.renewal-form-section {
+    margin-top: 30px;
+    padding-top: 26px;
+    border-top: 1px solid #e5edf7;
+}
+
+.renewal-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.renewal-field-full {
+    grid-column: 1 / -1;
+}
+
+.renewal-field textarea {
+    min-height: 125px;
+    padding: 13px 14px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.renewal-field textarea::placeholder {
+    color: #9aabc0;
+}
+
+.renewal-field small {
+    color: #788da9;
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.renewal-form-note {
+    margin: 18px 0;
+    color: #647c9c;
+    font-size: 0.88rem;
+    line-height: 1.55;
+}
+
+.renewal-confirmation {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0;
+    color: #405875;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.renewal-confirmation input {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    margin: 2px 0 0;
+    accent-color: #2869bd;
+}
+
+.renewal-submit {
+    min-height: 46px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 9px;
+    background: #174b86;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.renewal-submit:hover {
+    background: #103d72;
+    transform: translateY(-1px);
+}
+
+.renewal-submit:focus-visible {
+    outline: 3px solid rgba(67, 135, 238, 0.35);
+    outline-offset: 2px;
+}
+
+.renewal-empty-state {
+    padding: 28px;
+    border: 1px dashed #cbd9ec;
+    border-radius: 12px;
+    background: #f8fbff;
+    color: #405875;
+    text-align: center;
+}
+
+.renewal-empty-state strong {
+    color: #203958;
+}
+
+.renewal-empty-state p {
+    margin: 8px 0 0;
+    color: #7186a4;
+}
+
+.renewal-history-panel {
+    margin-top: 24px;
+}
+
+.renewal-history-notes {
+    min-width: 220px;
+    max-width: 360px;
+    white-space: normal;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .renewal-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .renewal-panel,
+    .renewal-history-panel {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .renewal-details-grid,
+    .renewal-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .renewal-field-full {
+        grid-column: auto;
+    }
+
+    .renewal-details-card {
+        padding: 17px;
+    }
+
+    .renewal-details-heading {
+        flex-direction: column;
+    }
+
+    .renewal-panel,
+    .renewal-history-panel {
+        padding: 17px;
+    }
+
+    .renewal-submit {
+        width: 100%;
+    }
+}

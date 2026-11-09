@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Monthly Billing Charges | Blue Moon Apartments</title>
+
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-billing-charges.css}">
+</head>
+
+<body class="admin-app">
+<div class="admin-layout">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('billing')}"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Billing Charges</strong>
+            </div>
+            <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="admin-content billing-settings-page">
+            <section class="tenant-page-heading">
+                <p class="admin-eyebrow">PAYMENT SETTINGS</p>
+                <h1>Monthly Billing Charges</h1>
+                <p>
+                    Set the additional charges residents see in their monthly rent
+                    breakdown.
+                </p>
+            </section>
+
+            <div class="admin-alert success"
+                 th:if="${successMessage != null}"
+                 th:text="${successMessage}"
+                 role="status"></div>
+
+            <div class="admin-alert error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}"
+                 role="alert"></div>
+
+            <form class="billing-month-form"
+                  method="get"
+                  th:action="@{/admin/billing/charges}">
+                <label for="month">
+                    Billing month
+                    <input id="month"
+                           name="month"
+                           type="month"
+                           th:value="${month}"
+                           required>
+                </label>
+                <button class="button secondary" type="submit">View Month</button>
+            </form>
+
+            <section class="admin-panel billing-charges-panel">
+                <h2 th:text="|Charges for ${month}|">Charges for month</h2>
+                <p>
+                    Defaults are created when a month is first opened. Save a value
+                    to update that charge for the selected month.
+                </p>
+
+                <div class="billing-charge-list">
+                    <div class="billing-charge-row"
+                         th:each="charge : ${charges}">
+                        <strong th:text="${charge.description}">Service charge</strong>
+
+                        <form class="billing-charge-edit"
+                              method="post"
+                              th:action="@{/admin/billing/charges/save}">
+                            <input type="hidden"
+                                   name="month"
+                                   th:value="${month}">
+                            <input type="hidden"
+                                   name="chargeKey"
+                                   th:value="${charge.chargeKey}">
+
+                            <label>
+                                <span class="visually-hidden"
+                                      th:text="|Amount for ${charge.description}|">
+                                    Charge amount
+                                </span>
+                                <input name="amount"
+                                       type="number"
+                                       min="0"
+                                       step="0.01"
+                                       required
+                                       th:value="${charge.amount}">
+                            </label>
+
+                            <button class="button primary" type="submit">
+                                Save
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <p>
+                    Liability insurance, pest control, and package fees start at
+                    $0.00 until you enter their amounts.
+                </p>
+            </section>
+
+            <p class="billing-resident-link">
+                <a th:href="@{/resident/payments}">
+                    Open resident payments page
+                </a>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

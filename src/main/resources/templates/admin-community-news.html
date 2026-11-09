@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Community News Management | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-community-news.css}">
+</head>
+<body>
+<div class="admin-layout">
+
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar('community-news')}"></aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span class="breadcrumb-separator">›</span>
+                <strong>Community News</strong>
+            </div>
+            <a th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="community-news-page">
+            <section class="page-heading">
+                <p class="eyebrow">RESIDENT COMMUNICATION</p>
+                <h1>Community News Management</h1>
+                <p>Create and manage neighborhood updates for the resident portal.</p>
+            </section>
+
+            <section class="summary-grid" aria-label="News summary">
+                <article class="summary-card">
+                    <span>News Records</span>
+                    <strong th:text="${summary != null ? summary.newsRecords() : 0}">0</strong>
+                    <small>All community news items</small>
+                </article>
+                <article class="summary-card summary-card-green">
+                    <span>Active News</span>
+                    <strong th:text="${summary != null ? summary.activeNews() : 0}">0</strong>
+                    <small>Visible to residents</small>
+                </article>
+                <article class="summary-card summary-card-purple">
+                    <span>Hidden News</span>
+                    <strong th:text="${summary != null ? summary.hiddenNews() : 0}">0</strong>
+                    <small>Not currently shown to residents</small>
+                </article>
+            </section>
+
+            <nav class="news-tabs" aria-label="Community news sections">
+                <a th:href="@{/admin/community-news(tab='directory')}"
+                   th:classappend="${activeTab == 'directory' ? ' selected' : ''}">
+                    News Directory
+                </a>
+                <a th:href="@{/admin/community-news(tab='create')}"
+                   th:classappend="${activeTab == 'create' ? ' selected' : ''}">
+                    Create News
+                </a>
+                <a th:href="@{/admin/community-news(tab='edit')}"
+                   th:classappend="${activeTab == 'edit' ? ' selected' : ''}">
+                    Edit / Visibility
+                </a>
+            </nav>
+
+            <div class="feedback success" th:if="${successMessage != null}"
+                 th:text="${successMessage}"></div>
+            <div class="feedback error" th:if="${errorMessage != null}"
+                 th:text="${errorMessage}"></div>
+
+            <!-- Directory -->
+            <section th:if="${activeTab == null or activeTab == 'directory'}">
+                <form class="filter-panel" method="get" th:action="@{/admin/community-news}">
+                    <input type="hidden" name="tab" value="directory">
+
+                    <label class="field search-field">
+                        <span>Search community news</span>
+                        <input type="search" name="search"
+                               placeholder="Headline, category, or source"
+                               th:value="${search}">
+                    </label>
+
+                    <label class="field">
+                        <span>Visibility</span>
+                        <select name="visibility">
+                            <option value="all"
+                                    th:selected="${visibility == null or visibility == 'all'}">
+                                All news
+                            </option>
+                            <option value="active" th:selected="${visibility == 'active'}">
+                                Visible to residents
+                            </option>
+                            <option value="hidden" th:selected="${visibility == 'hidden'}">
+                                Hidden
+                            </option>
+                        </select>
+                    </label>
+
+                    <div class="filter-actions">
+                        <button class="button primary" type="submit">Apply filters</button>
+                        <a class="button secondary" th:href="@{/admin/community-news}">Clear</a>
+                    </div>
+                </form>
+
+                <div class="section-meta">
+                    <span>
+                        Showing
+                        <strong th:text="${newsItems != null ? #lists.size(newsItems) : 0}">0</strong>
+                        recent news records
+                    </span>
+                    <a class="button primary small-button"
+                       th:href="@{/admin/community-news(tab='create')}">
+                        + Create News
+                    </a>
+                </div>
+
+                <div class="news-card-grid" th:if="${newsItems != null and !newsItems.isEmpty()}">
+                    <article class="news-card" th:each="item : ${newsItems}">
+                        <div class="news-card-image">
+                            <img th:if="${item.hasImage()}"
+                                 th:src="@{/admin/community-news/{id}/image(id=${item.id()})}"
+                                 th:alt="${item.title()}">
+                            <div class="image-placeholder" th:unless="${item.hasImage()}">
+                                <span>☾</span>
+                                <small>No image</small>
+                            </div>
+                            <span class="visibility-badge"
+                                  th:classappend="${item.active() ? ' visible' : ' hidden'}"
+                                  th:text="${item.active() ? 'Visible' : 'Hidden'}">
+                                Visible
+                            </span>
+                        </div>
+
+                        <div class="news-card-content">
+                            <div class="news-card-category" th:text="${item.category()}">
+                                Community
+                            </div>
+                            <h2 th:text="${item.title()}">Community update headline</h2>
+                            <p class="news-summary" th:text="${item.summary()}">
+                                News summary goes here.
+                            </p>
+
+                            <div class="news-card-source"
+                                 th:if="${item.sourceName() != null and !item.sourceName().isBlank()}">
+                                Source:
+                                <span th:text="${item.sourceName()}">Local source</span>
+                            </div>
+
+                            <div class="news-card-footer">
+                                <span th:text="${item.publishedAt() != null
+                                    ? #temporals.format(item.publishedAt(), 'MMM d, yyyy')
+                                    : 'Date unavailable'}">
+                                    Nov 7, 2026
+                                </span>
+                                <a th:href="@{/admin/community-news(tab='edit', newsId=${item.id()})}">
+                                    Edit item
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="empty-state" th:if="${newsItems == null or newsItems.isEmpty()}">
+                    <div class="empty-icon">▤</div>
+                    <h2>No community news found</h2>
+                    <p>Try changing your search or create the first news item.</p>
+                    <a class="button primary"
+                       th:href="@{/admin/community-news(tab='create')}">
+                        Create Community News
+                    </a>
+                </div>
+            </section>
+
+            <!-- Create -->
+            <section th:if="${activeTab == 'create'}" class="editor-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">NEW STORY</p>
+                        <h2>Create Community News</h2>
+                        <p>Share a useful neighborhood update with residents.</p>
+                    </div>
+                </div>
+
+                <form class="editor-card"
+                      method="post"
+                      th:action="@{/admin/community-news/save}"
+                      enctype="multipart/form-data"
+                      th:object="${communityNewsForm}">
+
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+                           th:if="${_csrf != null}">
+
+                    <label class="field">
+                        <span>Headline <b>*</b></span>
+                        <input type="text" th:field="*{title}" maxlength="255"
+                               placeholder="Enter a clear headline" required>
+                    </label>
+
+                    <label class="field">
+                        <span>Summary <b>*</b></span>
+                        <textarea th:field="*{summary}" rows="6" maxlength="10000"
+                                  placeholder="Write the news summary residents will see"
+                                  required></textarea>
+                    </label>
+
+                    <div class="form-row">
+                        <label class="field">
+                            <span>Category <b>*</b></span>
+                            <input type="text" th:field="*{category}" maxlength="100"
+                                   placeholder="Community" required>
+                        </label>
+
+                        <label class="field">
+                            <span>Source name</span>
+                            <input type="text" th:field="*{sourceName}" maxlength="150"
+                                   placeholder="Optional source or organization">
+                        </label>
+                    </div>
+
+                    <label class="field">
+                        <span>Source URL</span>
+                        <input type="url" th:field="*{sourceUrl}" maxlength="1000"
+                               placeholder="https://example.com/story">
+                    </label>
+
+                    <div class="upload-panel">
+                        <div class="upload-copy">
+                            <strong>Story image</strong>
+                            <span>Optional. PNG, JPG, or WebP, up to 5 MB.</span>
+                        </div>
+                        <label class="upload-button">
+                            Choose image
+                            <input type="file" th:field="*{imageFile}" accept="image/png,image/jpeg,image/webp">
+                        </label>
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" th:field="*{active}">
+                        <span>
+                            <strong>Show in resident Community News</strong>
+                            <small>Uncheck to save this item as hidden.</small>
+                        </span>
+                    </label>
+
+                    <div class="form-actions">
+                        <button class="button primary" type="submit">Save Community News</button>
+                        <a class="button secondary" th:href="@{/admin/community-news}">Cancel</a>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Edit -->
+            <section th:if="${activeTab == 'edit'}" class="editor-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">MANAGE STORY</p>
+                        <h2>Edit / Visibility</h2>
+                        <p>Update the story, replace its image, or change resident visibility.</p>
+                    </div>
+                </div>
+
+                <form class="editor-card selection-card" method="get"
+                      th:action="@{/admin/community-news}">
+                    <input type="hidden" name="tab" value="edit">
+                    <label class="field">
+                        <span>Choose community news</span>
+                        <select name="newsId" required>
+                            <option value="">Select a news item</option>
+                            <option th:each="item : ${newsItems}"
+                                    th:value="${item.id()}"
+                                    th:selected="${selectedNewsId != null and selectedNewsId == item.id()}"
+                                    th:text="${item.title() + (item.active() ? ' · Visible' : ' · Hidden')}">
+                                News headline · Visible
+                            </option>
+                        </select>
+                    </label>
+                    <button class="button secondary" type="submit">Load item</button>
+                </form>
+
+                <form class="editor-card"
+                      method="post"
+                      th:if="${selectedNews != null}"
+                      th:action="@{/admin/community-news/save}"
+                      enctype="multipart/form-data"
+                      th:object="${communityNewsForm}">
+
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+                           th:if="${_csrf != null}">
+                    <input type="hidden" name="id" th:value="${selectedNews.id()}">
+
+                    <div class="current-image" th:if="${selectedNews.hasImage()}">
+                        <img th:src="@{/admin/community-news/{id}/image(id=${selectedNews.id()})}"
+                             th:alt="${selectedNews.title()}">
+                        <span>Current story image</span>
+                    </div>
+
+                    <label class="field">
+                        <span>Headline <b>*</b></span>
+                        <input type="text" th:field="*{title}" maxlength="255" required>
+                    </label>
+
+                    <label class="field">
+                        <span>Summary <b>*</b></span>
+                        <textarea th:field="*{summary}" rows="6" maxlength="10000" required></textarea>
+                    </label>
+
+                    <div class="form-row">
+                        <label class="field">
+                            <span>Category <b>*</b></span>
+                            <input type="text" th:field="*{category}" maxlength="100" required>
+                        </label>
+                        <label class="field">
+                            <span>Source name</span>
+                            <input type="text" th:field="*{sourceName}" maxlength="150">
+                        </label>
+                    </div>
+
+                    <label class="field">
+                        <span>Source URL</span>
+                        <input type="url" th:field="*{sourceUrl}" maxlength="1000"
+                               placeholder="https://example.com/story">
+                    </label>
+
+                    <div class="upload-panel">
+                        <div class="upload-copy">
+                            <strong>Replace story image</strong>
+                            <span>Leave empty to keep the current image. PNG, JPG, or WebP, up to 5 MB.</span>
+                        </div>
+                        <label class="upload-button">
+                            Choose image
+                            <input type="file" th:field="*{imageFile}" accept="image/png,image/jpeg,image/webp">
+                        </label>
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" th:field="*{active}">
+                        <span>
+                            <strong>Visible to residents</strong>
+                            <small>Uncheck and save to hide this news item.</small>
+                        </span>
+                    </label>
+
+                    <div class="form-actions">
+                        <button class="button primary" type="submit">Save Changes</button>
+                    </div>
+                </form>
+
+                <div class="empty-state compact"
+                     th:if="${selectedNews == null and (newsItems == null or newsItems.isEmpty())}">
+                    <h2>Create a community news item first</h2>
+                    <p>Once you save a news item, you can edit it here.</p>
+                    <a class="button primary"
+                       th:href="@{/admin/community-news(tab='create')}">
+                        Create Community News
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

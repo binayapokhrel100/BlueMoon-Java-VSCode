@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Remove / Archive Tenant | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-archive-tenant.css}">
+</head>
+
+<body class="admin-app">
+<div class="admin-layout">
+
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span>›</span>
+                <a th:href="@{/admin/tenants}">Tenant Management</a>
+                <span>›</span>
+                <strong>Remove / Archive Tenant</strong>
+            </div>
+            <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="admin-content archive-page">
+
+            <div class="admin-alert success"
+                 th:if="${successMessage != null}"
+                 th:text="${successMessage}"
+                 role="status"></div>
+
+            <div class="admin-alert error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}"
+                 role="alert"></div>
+
+            <section class="tenant-page-heading">
+                <div>
+                    <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
+                    <h1>Tenant Management</h1>
+                    <p>Manage resident information, lease details, and apartment assignments.</p>
+                </div>
+            </section>
+
+            <section class="tenant-workflow">
+                <label for="tenantWorkflow">Select Tenant Workflow</label>
+                <select id="tenantWorkflow"
+                        th:data-directory-url="@{/admin/tenants}"
+                        th:data-add-url="@{/admin/tenants/add}"
+                        th:data-move-out-url="@{/admin/tenants/move-out}"
+                        th:data-archive-url="@{/admin/tenants/archive}">
+                    <option value="directory">Resident Directory</option>
+                    <option value="add">Add Resident</option>
+                    <option value="edit">Edit Resident / Assignment</option>
+                    <option value="lease">Lease &amp; Move-Out</option>
+                    <option value="archive" selected>Remove / Archive Tenant</option>
+                    <option value="renewal" disabled>Lease Renewal — coming later</option>
+                    <option value="transfer" disabled>Apartment Transfer — coming later</option>
+                    <option value="inspection" disabled>Move-Out Inspection — coming later</option>
+                    <option value="deposit-settlement" disabled>Security Deposit Settlement — coming later</option>
+                    <option value="tenant-history" disabled>Tenant History — coming later</option>
+                </select>
+            </section>
+
+            <section class="tenant-stat-grid">
+                <article class="tenant-stat-card">
+                    <span>Resident Accounts</span>
+                    <strong th:text="${residentAccounts}">0</strong>
+                    <small>All resident accounts</small>
+                </article>
+
+                <article class="tenant-stat-card tenant-stat-green">
+                    <span>Active Residents</span>
+                    <strong th:text="${activeResidents}">0</strong>
+                    <small>Accounts currently active</small>
+                </article>
+
+                <article class="tenant-stat-card tenant-stat-blue">
+                    <span>Residents with Active Lease</span>
+                    <strong th:text="${residentsWithActiveLease}">0</strong>
+                    <small>Current lease records</small>
+                </article>
+            </section>
+
+            <section class="archive-heading">
+                <div>
+                    <p class="admin-eyebrow">ACCOUNT LIFECYCLE</p>
+                    <h2>Remove / Archive Tenant</h2>
+                    <p>Archive a resident account while preserving its database history.</p>
+                </div>
+            </section>
+
+            <div class="archive-info">
+                <span class="archive-info-icon" aria-hidden="true">i</span>
+                <p>
+                    Archiving disables the resident’s login and clears their apartment assignment.
+                    Lease, payment, maintenance, and notification records are preserved.
+                </p>
+            </div>
+
+            <section class="admin-panel archive-panel">
+                <div class="archive-panel-heading">
+                    <div>
+                        <h2>Archive a resident account</h2>
+                        <p>Residents with an active lease must complete move-out first.</p>
+                    </div>
+                    <span class="archive-count"
+                          th:text="|${#lists.size(archiveCandidates)} eligible|">
+                        0 eligible
+                    </span>
+                </div>
+
+                <div class="archive-empty"
+                     th:if="${archiveCandidates == null or #lists.isEmpty(archiveCandidates)}">
+                    <span class="archive-empty-icon" aria-hidden="true">✓</span>
+                    <div>
+                        <strong>No residents are currently eligible for archiving</strong>
+                        <p>
+                            Residents with an active lease must complete the Lease &amp; Move-Out
+                            workflow before their account can be archived.
+                        </p>
+                    </div>
+                </div>
+
+                <form class="archive-form"
+                      th:if="${archiveCandidates != null and !#lists.isEmpty(archiveCandidates)}"
+                      th:action="@{/admin/tenants/archive}"
+                      method="post">
+
+                    <div class="archive-field">
+                        <label for="residentId">Resident to archive</label>
+                        <select id="residentId" name="residentId" required>
+                            <option value="">Choose an eligible resident</option>
+                            <option th:each="candidate : ${archiveCandidates}"
+                                    th:value="${candidate.residentId}"
+                                    th:text="|${candidate.residentName()} · ${candidate.email}|">
+                                Resident · resident@example.com
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="archive-field">
+                        <label for="reason">Reason for archiving</label>
+                        <textarea id="reason"
+                                  name="reason"
+                                  maxlength="2000"
+                                  rows="4"
+                                  required
+                                  placeholder="Enter the reason for archiving this account."></textarea>
+                        <small>Maximum 2,000 characters.</small>
+                    </div>
+
+                    <label class="archive-confirm">
+                        <input type="checkbox"
+                               name="confirmArchive"
+                               value="true"
+                               required>
+                        <span>
+                            I confirm this resident has no active lease and should no longer be able to sign in.
+                        </span>
+                    </label>
+
+                    <div class="archive-actions">
+                        <button class="archive-submit" type="submit">
+                            Archive Resident
+                        </button>
+                        <a class="archive-cancel" th:href="@{/admin/tenants}">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </section>
+
+            <section class="admin-panel archive-history-panel">
+                <div class="archive-panel-heading">
+                    <div>
+                        <h2>Recent Archive Activity</h2>
+                        <p>Recent tenant account archives recorded by administrators.</p>
+                    </div>
+                </div>
+
+                <div class="archive-history-list"
+                     th:if="${recentArchives != null and !#lists.isEmpty(recentArchives)}">
+                    <article class="archive-history-row"
+                             th:each="activity : ${recentArchives}">
+                        <span class="archive-history-icon" aria-hidden="true">✓</span>
+                        <div class="archive-history-copy">
+                            <strong th:text="${activity.residentName}">
+                                Resident Name
+                            </strong>
+                            <span th:text="${activity.email}">
+                                resident@example.com
+                            </span>
+                            <p th:text="${activity.reason}">
+                                Archive reason
+                            </p>
+                        </div>
+                        <time th:if="${activity.archivedAt != null}"
+                              th:text="${#temporals.format(activity.archivedAt, 'MMM d, yyyy h:mm a')}">
+                            Nov 7, 2026 10:00 AM
+                        </time>
+                    </article>
+                </div>
+
+                <div class="archive-empty archive-history-empty"
+                     th:if="${recentArchives == null or #lists.isEmpty(recentArchives)}">
+                    No tenant archives have been recorded yet.
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    (() => {
+        const workflow = document.getElementById("tenantWorkflow");
+
+        if (!workflow) {
+            return;
+        }
+
+        const destinations = {
+            directory: workflow.dataset.directoryUrl,
+            add: workflow.dataset.addUrl,
+            lease: workflow.dataset.moveOutUrl,
+            archive: workflow.dataset.archiveUrl
+        };
+
+        workflow.addEventListener("change", () => {
+            if (workflow.value === "edit") {
+                window.location.href = workflow.dataset.directoryUrl;
+                return;
+            }
+
+            const destination = destinations[workflow.value];
+
+            if (destination) {
+                window.location.href = destination;
+            }
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Resident | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+</head>
+<body class="admin-app">
+<div class="admin-layout">
+
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span>›</span>
+                <a th:href="@{/admin/tenants}">Tenant Management</a>
+                <span>›</span>
+                <strong>Edit Resident</strong>
+            </div>
+            <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="admin-content add-resident-page">
+            <section class="tenant-page-heading">
+                <div>
+                    <p class="admin-eyebrow">TENANT MANAGEMENT</p>
+                    <h1>Edit Resident</h1>
+                    <p>
+                        Update resident information or transfer them to another apartment.
+                    </p>
+                </div>
+            </section>
+
+            <div class="admin-alert error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}"
+                 role="alert"></div>
+
+            <section class="admin-panel add-resident-card">
+                <div class="add-resident-intro">
+                    <span class="panel-icon">✎</span>
+                    <div>
+                        <h2 th:text="|${resident.firstName} ${resident.lastName}|">
+                            Resident Name
+                        </h2>
+                        <p>
+                            Current apartment:
+                            <strong th:text="${resident.unitNumber != null
+                                ? resident.unitNumber : 'Not assigned'}">
+                                A101
+                            </strong>
+                        </p>
+                    </div>
+                </div>
+
+                <form class="add-resident-form"
+                      th:action="@{/admin/tenants/{residentId}/edit(
+                          residentId=${resident.id})}"
+                      th:object="${editForm}"
+                      method="post">
+
+                    <h3>Resident details</h3>
+
+                    <div class="add-resident-grid">
+                        <div class="tenant-field">
+                            <label for="firstName">First name *</label>
+                            <input id="firstName" type="text"
+                                   th:field="*{firstName}" required>
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="lastName">Last name *</label>
+                            <input id="lastName" type="text"
+                                   th:field="*{lastName}" required>
+                        </div>
+
+                        <div class="tenant-field add-resident-full">
+                            <label for="email">Email address *</label>
+                            <input id="email" type="email"
+                                   th:field="*{email}" required>
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="phone">Phone</label>
+                            <input id="phone" type="tel" th:field="*{phone}">
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="active">Account status</label>
+                            <select id="active" th:field="*{active}">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="add-resident-divider"></div>
+
+                    <h3>Apartment assignment</h3>
+                    <p class="add-resident-section-copy">
+                        Keep the current apartment or select an available apartment to start a new lease.
+                    </p>
+
+                    <div class="add-resident-grid">
+                        <div class="tenant-field add-resident-full">
+                            <label for="apartmentId">Apartment *</label>
+                            <select id="apartmentId"
+                                    th:field="*{apartmentId}"
+                                    th:attr="data-current-apartment=${resident.apartmentId}"
+                                    required>
+                                <option value="">Choose an apartment</option>
+                                <option th:each="apartment : ${apartments}"
+                                        th:value="${apartment.id}"
+                                        th:attr="data-rent=${apartment.monthlyRent},
+                                                 data-parking=${apartment.parkingType},
+                                                 data-patio=${apartment.hasPatio}"
+                                        th:text="|Unit ${apartment.unitNumber}|">
+                                    Unit A101
+                                </option>
+                            </select>
+                        </div>
+
+                        <div id="transferLeaseFields"
+                             class="add-resident-full"
+                             hidden>
+                            <div class="add-resident-divider"></div>
+                            <h3>New lease details</h3>
+                            <p class="add-resident-section-copy">
+                                A transfer closes the current lease and creates a new lease for the selected apartment.
+                            </p>
+
+                            <div class="add-resident-grid">
+                                <div class="tenant-field">
+                                    <label for="leaseStartDate">Lease start date *</label>
+                                    <input id="leaseStartDate" type="date"
+                                           th:field="*{leaseStartDate}">
+                                </div>
+
+                                <div class="tenant-field">
+                                    <label for="leaseEndDate">Lease end date *</label>
+                                    <input id="leaseEndDate" type="date"
+                                           th:field="*{leaseEndDate}">
+                                </div>
+
+                                <div class="tenant-field">
+                                    <label for="securityDeposit">Security deposit</label>
+                                    <div class="currency-input">
+                                        <span>$</span>
+                                        <input id="securityDeposit" type="number"
+                                               min="0" step="0.01"
+                                               th:field="*{securityDeposit}">
+                                    </div>
+                                    <small>Enter 0 if no deposit is collected.</small>
+                                </div>
+
+                                <div class="lease-rent-note">
+                                    <strong>Selected apartment details</strong>
+                                    <span id="selectedApartmentDetails">
+                                        Select an apartment to view its details.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="add-resident-actions">
+                        <a class="admin-small-button" th:href="@{/admin/tenants}">
+                            Cancel
+                        </a>
+                        <button class="admin-primary-button" type="submit">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    (() => {
+        const apartmentSelect = document.getElementById("apartmentId");
+        const transferFields = document.getElementById("transferLeaseFields");
+        const details = document.getElementById("selectedApartmentDetails");
+        const currentApartmentId = apartmentSelect.dataset.currentApartment;
+
+        function updateAssignmentFields() {
+            const selectedOption =
+                apartmentSelect.options[apartmentSelect.selectedIndex];
+
+            const apartmentChanged =
+                apartmentSelect.value !== (currentApartmentId || "");
+
+            transferFields.hidden = !apartmentChanged;
+
+            if (!apartmentChanged || !selectedOption) {
+                return;
+            }
+
+            const rent = selectedOption.dataset.rent;
+            const parking = selectedOption.dataset.parking;
+            const patio = selectedOption.dataset.patio === "true";
+
+            const rentText = rent
+                ? `$${Number(rent).toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                })} per month`
+                : "Rent unavailable";
+
+            details.textContent =
+                `${rentText} · ${parking || "Parking details unavailable"} · Patio ${patio ? "available" : "not available"}`;
+        }
+
+        apartmentSelect.addEventListener("change", updateAssignmentFields);
+        updateAssignmentFields();
+    })();
+</script>
+</body>
+</html>

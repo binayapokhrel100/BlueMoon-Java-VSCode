@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Community News | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+</head>
+<body class="resident-app">
+<div class="resident-layout">
+
+    <div th:replace="~{fragments/resident-sidebar :: sidebar('community')}"></div>
+
+    <main class="resident-main">
+        <header class="resident-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/resident}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Community News</strong>
+            </div>
+            <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="resident-content community-page-content">
+            <section class="community-heading">
+                <h1>Community News</h1>
+                <p>Local events, dining, and news near Blue Moon</p>
+            </section>
+
+            <nav class="community-filters" aria-label="Filter community news">
+                <button class="community-filter active"
+                        type="button"
+                        data-filter="all">
+                    All
+                </button>
+
+                <button class="community-filter"
+                        type="button"
+                        data-filter="amenity notice">
+                    Amenity Notice
+                </button>
+
+                <button class="community-filter"
+                        type="button"
+                        data-filter="parking">
+                    Parking
+                </button>
+
+                <button class="community-filter"
+                        type="button"
+                        data-filter="nearby dining">
+                    Nearby Dining
+                </button>
+
+                <button class="community-filter"
+                        type="button"
+                        data-filter="nearby recreation">
+                    Nearby Recreation
+                </button>
+            </nav>
+
+            <section class="community-news-grid"
+                     aria-label="Community news"
+                     th:if="${communityNews != null and !#lists.isEmpty(communityNews)}">
+
+                <article class="community-news-card"
+                         th:each="news : ${communityNews}"
+                         th:attr="data-category=${#strings.toLowerCase(news.category)}">
+
+                    <div class="community-news-art"
+                         style="position:relative !important;
+                                display:block !important;
+                                width:100% !important;
+                                height:170px !important;
+                                min-height:170px !important;
+                                max-height:170px !important;
+                                overflow:hidden !important;
+                                flex:0 0 170px !important;
+                                aspect-ratio:auto !important;
+                                padding:0 !important;
+                                background:linear-gradient(135deg, #15365d, #3978a4) !important;">
+
+                        <img class="community-news-image"
+                             th:src="@{/resident/community-news/{newsId}/image(newsId=${news.id})}"
+                             th:alt="${news.title}"
+                             onerror="this.hidden=true"
+                             style="position:absolute !important;
+                                    inset:0 !important;
+                                    z-index:1 !important;
+                                    display:block !important;
+                                    width:100% !important;
+                                    height:100% !important;
+                                    max-width:none !important;
+                                    max-height:none !important;
+                                    margin:0 !important;
+                                    object-fit:cover !important;
+                                    object-position:center !important;">
+
+                        <span class="community-news-art-icon"
+                              aria-hidden="true"
+                              style="position:absolute !important;
+                                     z-index:2 !important;
+                                     left:22px !important;
+                                     bottom:18px !important;
+                                     color:white !important;
+                                     font-size:36px !important;
+                                     line-height:1 !important;">
+                            ☾
+                        </span>
+
+                        <span class="community-news-art-label"
+                              th:text="${news.category}"
+                              style="position:absolute !important;
+                                     z-index:2 !important;
+                                     top:16px !important;
+                                     right:16px !important;">
+                            Community
+                        </span>
+                    </div>
+
+                    <div class="community-news-card-body">
+                        <div class="community-news-meta">
+                            <span class="community-category"
+                                  th:text="${news.category}">
+                                Community
+                            </span>
+
+                            <time th:if="${news.publishedAt != null}"
+                                  th:text="${#temporals.format(news.publishedAt, 'MMM d, yyyy')}">
+                                Sep 10, 2026
+                            </time>
+                        </div>
+
+                        <h2 th:text="${news.title}">Community update</h2>
+
+                        <p th:text="${news.summary}">
+                            News summary goes here.
+                        </p>
+
+                        <a class="community-source-link"
+                           th:if="${news.sourceUrl != null and !#strings.isEmpty(news.sourceUrl)}"
+                           th:href="${news.sourceUrl}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Read more
+                            <span th:if="${news.sourceName != null and !#strings.isEmpty(news.sourceName)}"
+                                  th:text="| at ${news.sourceName}|">
+                                at source
+                            </span>
+                            →
+                        </a>
+                    </div>
+                </article>
+            </section>
+
+            <section class="community-empty-state"
+                     th:if="${communityNews == null or #lists.isEmpty(communityNews)}">
+                <span>♧</span>
+                <h2>No community news yet</h2>
+                <p>Local events and neighborhood updates will appear here.</p>
+            </section>
+
+            <p class="community-no-results" hidden>
+                No community news matches this category.
+            </p>
+        </div>
+    </main>
+</div>
+
+<script>
+    const communityFilterButtons =
+        document.querySelectorAll(".community-filter");
+    const communityCards =
+        document.querySelectorAll(".community-news-card");
+    const communityNoResults =
+        document.querySelector(".community-no-results");
+
+    communityFilterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const selectedFilter = button.dataset.filter;
+
+            communityFilterButtons.forEach((item) => {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            let visibleCount = 0;
+
+            communityCards.forEach((card) => {
+                const category =
+                    (card.dataset.category || "").toLowerCase();
+
+                const showCard =
+                    selectedFilter === "all"
+                    || category === selectedFilter;
+
+                card.hidden = !showCard;
+
+                if (showCard) {
+                    visibleCount += 1;
+                }
+            });
+
+            if (communityNoResults) {
+                communityNoResults.hidden = visibleCount !== 0;
+            }
+        });
+    });
+</script>
+</body>
+</html>

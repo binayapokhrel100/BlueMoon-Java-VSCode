@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Search Residents | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/administrator-portal.css}">
+</head>
+<body class="admin-app">
+<div class="admin-layout">
+    <div th:replace="~{fragments/administrator-sidebar :: sidebar('residents')}"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">
+                <a th:href="@{/administrator}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Resident Search</strong>
+            </div>
+            <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="admin-content administrator-content">
+            <section class="administrator-heading">
+                <p class="admin-eyebrow">RESIDENT DIRECTORY</p>
+                <h1>Search Residents</h1>
+                <p>Search by resident name, email, phone, or apartment number.</p>
+            </section>
+
+            <section class="admin-panel resident-search-panel">
+                <form class="resident-search-form"
+                      method="get"
+                      th:action="@{/administrator/residents}">
+                    <label for="residentSearch">Resident information</label>
+                    <div class="resident-search-controls">
+                        <input id="residentSearch"
+                               name="q"
+                               type="search"
+                               th:value="${query}"
+                               placeholder="Name, email, phone, or apartment"
+                               autocomplete="off">
+                        <button class="button primary" type="submit">Search</button>
+                        <a class="button secondary"
+                           th:href="@{/administrator/residents}">Clear</a>
+                    </div>
+                </form>
+
+                <p class="resident-result-count"
+                   th:text="|${#lists.size(residents)} residents found|">
+                    0 residents found
+                </p>
+
+                <div class="resident-search-table-wrap"
+                     th:if="${!#lists.isEmpty(residents)}">
+                    <table class="resident-search-table">
+                        <thead>
+                        <tr>
+                            <th>RESIDENT</th>
+                            <th>EMAIL</th>
+                            <th>PHONE</th>
+                            <th>APARTMENT</th>
+                            <th>STATUS</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="resident : ${residents}">
+                            <td th:text="|${resident.firstName} ${resident.lastName}|">
+                                Resident Name
+                            </td>
+                            <td th:text="${resident.email}">resident@email.com</td>
+                            <td th:text="${resident.phone != null ? resident.phone : '—'}">
+                                —
+                            </td>
+                            <td th:text="${resident.unitNumber != null ? resident.unitNumber : '—'}">
+                                —
+                            </td>
+                            <td th:text="${resident.active ? 'Active' : 'Inactive'}">
+                                Active
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="resident-empty-state"
+                     th:if="${#lists.isEmpty(residents)}">
+                    <strong>No residents found</strong>
+                    <p>Try another name, email, phone number, or apartment number.</p>
+                </div>
+
+                <p class="administrator-readonly-note">
+                    Resident search is read-only. Only Super Admins can add or edit resident accounts.
+                </p>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

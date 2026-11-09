@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lease Renewal | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-lease-renewal.css}">
+</head>
+
+<body class="admin-app">
+    <div class="admin-layout">
+
+        <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="admin-breadcrumb">
+                    <a th:href="@{/admin}">Blue Moon Apartments</a>
+                    <span>›</span>
+                    <a th:href="@{/admin/tenants}">Tenant Management</a>
+                    <span>›</span>
+                    <strong>Lease Renewal</strong>
+                </div>
+                <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="admin-content lease-renewal-page">
+
+                <div class="admin-alert success"
+                     th:if="${successMessage != null}"
+                     th:text="${successMessage}"
+                     role="status"></div>
+
+                <div class="admin-alert error"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}"
+                     role="alert"></div>
+
+                <section class="tenant-page-heading">
+                    <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
+                    <h1>Tenant Management</h1>
+                    <p>Manage resident information, lease details, and apartment assignments.</p>
+                </section>
+
+                <section class="tenant-workflow">
+                    <label for="tenantWorkflow">Select Tenant Workflow</label>
+                    <select id="tenantWorkflow"
+                            name="tenantWorkflow"
+                            th:data-directory-url="@{/admin/tenants}"
+                            th:data-renewal-url="@{/admin/tenants/renewal}">
+                        <option value="directory">Resident Directory</option>
+                        <option value="renewal" selected>Lease Renewal</option>
+                    </select>
+                </section>
+
+                <section class="tenant-stat-grid">
+                    <article class="tenant-stat-card">
+                        <span>Resident Accounts</span>
+                        <strong th:text="${residentAccounts}">0</strong>
+                        <small>All resident accounts</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-green">
+                        <span>Active Residents</span>
+                        <strong th:text="${activeResidents}">0</strong>
+                        <small>Accounts currently active</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-blue">
+                        <span>Residents with Active Lease</span>
+                        <strong th:text="${#lists.size(activeLeases)}">0</strong>
+                        <small>Leases available for renewal</small>
+                    </article>
+                </section>
+
+                <section class="renewal-page-heading">
+                    <div>
+                        <p class="admin-eyebrow">LEASE ADMINISTRATION</p>
+                        <h2>Lease Renewal</h2>
+                        <p>
+                            Extend an active resident lease while preserving the previous
+                            expiration date in renewal history.
+                        </p>
+                    </div>
+                </section>
+
+                <div class="renewal-info-banner">
+                    This workflow extends the current lease. Monthly rent, the original
+                    lease start date, and the recorded security deposit remain unchanged.
+                    This page records the extension but does not generate or sign a legal
+                    lease document.
+                </div>
+
+                <section class="admin-panel renewal-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <h2>Select an Active Lease</h2>
+                            <p>Choose the resident lease you want to extend.</p>
+                        </div>
+                    </div>
+
+                    <div th:if="${activeLeases != null and !#lists.isEmpty(activeLeases)}">
+                        <div class="renewal-field">
+                            <label for="leaseSelector">Active lease</label>
+                            <select id="leaseSelector">
+                                <option th:each="lease : ${activeLeases}"
+                                        th:value="${lease.leaseId}"
+                                        th:selected="${leaseStat.first}"
+                                        th:data-resident-name="${lease.residentName}"
+                                        th:data-resident-email="${lease.residentEmail}"
+                                        th:data-unit-number="${lease.unitNumber}"
+                                        th:data-start-date="${lease.startDate}"
+                                        th:data-end-date="${lease.endDate}"
+                                        th:data-monthly-rent="${lease.monthlyRent}"
+                                        th:data-security-deposit="${lease.securityDeposit}"
+                                        th:text="|${lease.residentName} · Unit ${lease.unitNumber} · Ends ${#temporals.format(lease.endDate, 'MMM d, yyyy')}|">
+                                    Resident · Unit · Lease end date
+                                </option>
+                            </select>
+                        </div>
+
+                        <section class="renewal-details-card" aria-live="polite">
+                            <div class="renewal-details-heading">
+                                <div>
+                                    <span class="renewal-card-label">CURRENT LEASE</span>
+                                    <h3 id="detailResidentName"
+                                        th:text="${activeLeases[0].residentName}">
+                                        Resident Name
+                                    </h3>
+                                </div>
+                                <span class="renewal-unit-badge"
+                                      id="detailUnitNumber"
+                                      th:text="|Unit ${activeLeases[0].unitNumber}|">
+                                    Unit A101
+                                </span>
+                            </div>
+
+                            <div class="renewal-details-grid">
+                                <div>
+                                    <span>Email</span>
+                                    <strong id="detailResidentEmail"
+                                            th:text="${activeLeases[0].residentEmail}">
+                                        resident@example.com
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Lease start</span>
+                                    <strong id="detailStartDate"
+                                            th:text="${#temporals.format(activeLeases[0].startDate, 'MMMM d, yyyy')}">
+                                        January 1, 2026
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Current expiration</span>
+                                    <strong id="detailEndDate"
+                                            th:text="${#temporals.format(activeLeases[0].endDate, 'MMMM d, yyyy')}">
+                                        January 1, 2027
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Monthly rent</span>
+                                    <strong id="detailMonthlyRent"
+                                            th:text="|$${#numbers.formatDecimal(activeLeases[0].monthlyRent, 1, 'COMMA', 2, 'POINT')}|">
+                                        $1,500.00
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Security deposit</span>
+                                    <strong id="detailSecurityDeposit"
+                                            th:text="|$${#numbers.formatDecimal(activeLeases[0].securityDeposit, 1, 'COMMA', 2, 'POINT')}|">
+                                        $500.00
+                                    </strong>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="renewal-form-section">
+                            <div class="admin-panel-heading">
+                                <div>
+                                    <h2>Extend Lease</h2>
+                                    <p>Enter the new expiration date and renewal reference.</p>
+                                </div>
+                            </div>
+
+                            <form th:action="@{/admin/tenants/renewal}" method="post">
+                                <input type="hidden"
+                                       id="renewalLeaseId"
+                                       name="leaseId"
+                                       th:value="${activeLeases[0].leaseId}">
+
+                                <div class="renewal-form-grid">
+                                    <div class="renewal-field renewal-field-full">
+                                        <label for="newEndDate">New lease expiration date *</label>
+                                        <input id="newEndDate"
+                                               name="newEndDate"
+                                               type="date"
+                                               required>
+                                        <small>
+                                            The new expiration date must be later than the
+                                            current expiration date.
+                                        </small>
+                                    </div>
+
+                                    <div class="renewal-field renewal-field-full">
+                                        <label for="renewalNotes">
+                                            Renewal notes / agreement reference *
+                                        </label>
+                                        <textarea id="renewalNotes"
+                                                  name="renewalNotes"
+                                                  rows="4"
+                                                  maxlength="1000"
+                                                  required
+                                                  placeholder="Example: Resident agreed to extend the existing lease for another 12 months. Agreement reviewed by property management."></textarea>
+                                    </div>
+                                </div>
+
+                                <p class="renewal-form-note">
+                                    The original rent and security deposit will remain unchanged.
+                                    The new expiration date will be recorded in renewal history.
+                                </p>
+
+                                <label class="renewal-confirmation">
+                                    <input type="checkbox"
+                                           name="confirmed"
+                                           value="yes"
+                                           required>
+                                    <span>
+                                        I confirm that the renewal has been agreed to by the
+                                        appropriate parties and the new expiration date is correct.
+                                    </span>
+                                </label>
+
+                                <button class="button primary renewal-submit" type="submit">
+                                    Confirm Lease Renewal
+                                </button>
+                            </form>
+                        </section>
+                    </div>
+
+                    <div class="renewal-empty-state"
+                         th:if="${activeLeases == null or #lists.isEmpty(activeLeases)}">
+                        <strong>No active leases are available for renewal.</strong>
+                        <p>
+                            Active resident leases will appear here when they are available.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="admin-panel renewal-history-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <h2>Lease Renewal History</h2>
+                            <p>Previously recorded lease extensions.</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-table-wrap"
+                         th:if="${renewalHistory != null and !#lists.isEmpty(renewalHistory)}">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Resident</th>
+                                    <th>Apartment</th>
+                                    <th>Previous expiration</th>
+                                    <th>New expiration</th>
+                                    <th>Notes</th>
+                                    <th>Recorded</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="entry : ${renewalHistory}">
+                                    <td th:text="${entry.residentName}">Resident Name</td>
+                                    <td th:text="|Unit ${entry.unitNumber}|">Unit A101</td>
+                                    <td th:text="${#temporals.format(entry.previousEndDate, 'MMM d, yyyy')}">
+                                        Jan 1, 2027
+                                    </td>
+                                    <td th:text="${#temporals.format(entry.newEndDate, 'MMM d, yyyy')}">
+                                        Jan 1, 2028
+                                    </td>
+                                    <td class="renewal-history-notes"
+                                        th:text="${entry.renewalNotes}">
+                                        Renewal notes
+                                    </td>
+                                    <td th:text="${#temporals.format(entry.createdAt, 'MMM d, yyyy h:mm a')}">
+                                        Jan 1, 2027 10:00 AM
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="admin-empty"
+                       th:if="${renewalHistory == null or #lists.isEmpty(renewalHistory)}">
+                        No lease renewals have been recorded yet.
+                    </p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const workflow = document.getElementById("tenantWorkflow");
+            const leaseSelector = document.getElementById("leaseSelector");
+            const leaseIdInput = document.getElementById("renewalLeaseId");
+            const newEndDateInput = document.getElementById("newEndDate");
+
+            if (workflow) {
+                workflow.addEventListener("change", () => {
+                    if (workflow.value === "directory") {
+                        window.location.href = workflow.dataset.directoryUrl;
+                    }
+
+                    if (workflow.value === "renewal") {
+                        window.location.href = workflow.dataset.renewalUrl;
+                    }
+                });
+            }
+
+            if (!leaseSelector) {
+                return;
+            }
+
+            function formatDate(dateValue, options) {
+                if (!dateValue) {
+                    return "—";
+                }
+
+                const date = new Date(`${dateValue}T12:00:00`);
+                return new Intl.DateTimeFormat("en-US", options).format(date);
+            }
+
+            function setDefaultRenewalDate(endDate) {
+                if (!endDate) {
+                    newEndDateInput.removeAttribute("min");
+                    newEndDateInput.value = "";
+                    return;
+                }
+
+                const currentEndDate = new Date(`${endDate}T12:00:00`);
+                const nextDay = new Date(currentEndDate);
+                nextDay.setDate(nextDay.getDate() + 1);
+
+                const nextYear = new Date(currentEndDate);
+                nextYear.setFullYear(nextYear.getFullYear() + 1);
+
+                const toInputDate = date => {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, "0");
+                    const day = String(date.getDate()).padStart(2, "0");
+                    return `${year}-${month}-${day}`;
+                };
+
+                newEndDateInput.min = toInputDate(nextDay);
+                newEndDateInput.value = toInputDate(
+                    nextYear > nextDay ? nextYear : nextDay
+                );
+            }
+
+            function updateLeaseDetails() {
+                const option = leaseSelector.selectedOptions[0];
+                if (!option) {
+                    return;
+                }
+
+                const data = option.dataset;
+
+                document.getElementById("renewalLeaseId").value = option.value;
+                document.getElementById("detailResidentName").textContent =
+                    data.residentName || "Resident";
+                document.getElementById("detailResidentEmail").textContent =
+                    data.residentEmail || "—";
+                document.getElementById("detailUnitNumber").textContent =
+                    `Unit ${data.unitNumber || "—"}`;
+                document.getElementById("detailStartDate").textContent =
+                    formatDate(data.startDate, {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                    });
+                document.getElementById("detailEndDate").textContent =
+                    formatDate(data.endDate, {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                    });
+
+                const rent = Number(data.monthlyRent);
+                const deposit = Number(data.securityDeposit);
+
+                document.getElementById("detailMonthlyRent").textContent =
+                    Number.isFinite(rent)
+                        ? new Intl.NumberFormat("en-US", {
+                            style: "currency",
+                            currency: "USD"
+                        }).format(rent)
+                        : "—";
+
+                document.getElementById("detailSecurityDeposit").textContent =
+                    Number.isFinite(deposit)
+                        ? new Intl.NumberFormat("en-US", {
+                            style: "currency",
+                            currency: "USD"
+                        }).format(deposit)
+                        : "—";
+
+                setDefaultRenewalDate(data.endDate);
+            }
+
+            leaseSelector.addEventListener("change", updateLeaseDetails);
+            updateLeaseDetails();
+        })();
+    </script>
+</body>
+
+</html>

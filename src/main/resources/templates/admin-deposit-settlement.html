@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Security Deposit Settlement | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-deposit-settlement.css}">
+</head>
+
+<body class="admin-app">
+    <div class="admin-layout">
+
+        <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="admin-breadcrumb">
+                    <a th:href="@{/admin}">Blue Moon Apartments</a>
+                    <span>›</span>
+                    <a th:href="@{/admin/tenants}">Tenant Management</a>
+                    <span>›</span>
+                    <strong>Security Deposit Settlement</strong>
+                </div>
+
+                <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="admin-content deposit-settlement-page">
+
+                <div class="admin-alert success"
+                     th:if="${successMessage != null}"
+                     th:text="${successMessage}"
+                     role="status">
+                </div>
+
+                <div class="admin-alert error"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}"
+                     role="alert">
+                </div>
+
+                <section class="tenant-page-heading">
+                    <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
+                    <h1>Tenant Management</h1>
+                    <p>Manage resident information, lease details, and apartment assignments.</p>
+                </section>
+
+                <section class="tenant-workflow">
+                    <label for="tenantWorkflow">Select Tenant Workflow</label>
+                    <select id="tenantWorkflow"
+                            name="tenantWorkflow"
+                            th:data-directory-url="@{/admin/tenants}"
+                            th:data-add-url="@{/admin/tenants/add}"
+                            th:data-move-out-url="@{/admin/tenants/move-out}"
+                            th:data-archive-url="@{/admin/tenants/archive}"
+                            th:data-renewal-url="@{/admin/tenants/renewal}"
+                            th:data-transfer-url="@{/admin/tenants/transfer}"
+                            th:data-inspection-url="@{/admin/tenants/inspection}"
+                            th:data-settlement-url="@{/admin/tenants/deposit-settlement}">
+
+                        <option value="directory">Resident Directory</option>
+                        <option value="add">Add Resident</option>
+                        <option value="edit">Edit Resident / Assignment</option>
+                        <option value="lease">Lease &amp; Move-Out</option>
+                        <option value="archive">Remove / Archive Tenant</option>
+                        <option value="renewal">Lease Renewal</option>
+                        <option value="transfer">Apartment Transfer</option>
+                        <option value="inspection">Move-Out Inspection</option>
+                        <option value="deposit-settlement" selected>
+                            Security Deposit Settlement
+                        </option>
+                        <option value="tenant-history">Tenant History</option>
+                    </select>
+                </section>
+
+                <section class="tenant-stat-grid"
+                         aria-label="Tenant account summary">
+                    <article class="tenant-stat-card">
+                        <span>Resident Accounts</span>
+                        <strong th:text="${residentAccounts}">0</strong>
+                        <small>All resident accounts</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-green">
+                        <span>Active Residents</span>
+                        <strong th:text="${activeResidents}">0</strong>
+                        <small>Accounts currently active</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-blue">
+                        <span>Residents with Active Lease</span>
+                        <strong th:text="${residentsWithActiveLease}">0</strong>
+                        <small>Current active leases</small>
+                    </article>
+                </section>
+
+                <section class="deposit-page-heading">
+                    <p class="admin-eyebrow">MOVE-OUT ACCOUNTING</p>
+                    <h2>Security Deposit Settlement</h2>
+                    <p>Review security deposits after lease termination and move-out inspection.</p>
+                </section>
+
+                <div class="deposit-info-banner" role="note">
+                    Approving a settlement calculates and records the refundable amount. It does
+                    not send money. Record a refund here only after the payment has been completed
+                    outside Blue Moon Apartments.
+                </div>
+
+                <section class="deposit-summary-grid"
+                         aria-label="Deposit settlement summary">
+                    <article class="deposit-summary-card">
+                        <span>Drafts to Review</span>
+                        <strong th:text="${draftSettlementCount}">0</strong>
+                    </article>
+
+                    <article class="deposit-summary-card deposit-summary-approved">
+                        <span>Approved</span>
+                        <strong th:text="${approvedSettlementCount}">0</strong>
+                    </article>
+
+                    <article class="deposit-summary-card deposit-summary-refunded">
+                        <span>Refunds Recorded</span>
+                        <strong th:text="${refundedSettlementCount}">0</strong>
+                    </article>
+                </section>
+
+                <section class="deposit-panel">
+                    <details class="deposit-create-details" open>
+                        <summary>Create New Settlement</summary>
+
+                        <div class="deposit-create-content">
+                            <div class="deposit-empty-state"
+                                 th:if="${eligibleDepositSettlements == null
+                                         or #lists.isEmpty(eligibleDepositSettlements)}">
+                                <span class="deposit-empty-icon" aria-hidden="true">✓</span>
+                                <div>
+                                    <strong>No leases are currently eligible for a settlement draft.</strong>
+                                    <p>
+                                        A lease must be terminated and its move-out inspection
+                                        approved before it appears here.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="deposit-table-scroll"
+                                 th:if="${eligibleDepositSettlements != null
+                                         and !#lists.isEmpty(eligibleDepositSettlements)}">
+                                <table class="deposit-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Resident</th>
+                                            <th>Apartment</th>
+                                            <th>Lease Ended</th>
+                                            <th>Recorded Deposit</th>
+                                            <th>Inspection Approved</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="eligible : ${eligibleDepositSettlements}">
+                                            <td>
+                                                <strong th:text="${eligible.residentName}">
+                                                    Resident Name
+                                                </strong>
+                                                <small th:text="${eligible.residentEmail}">
+                                                    resident@example.com
+                                                </small>
+                                            </td>
+                                            <td th:text="|Unit ${eligible.unitNumber}|">
+                                                Unit A101
+                                            </td>
+                                            <td th:text="${#temporals.format(
+                                                    eligible.leaseEndDate,
+                                                    'MMM d, yyyy')}">
+                                                Nov 7, 2026
+                                            </td>
+                                            <td class="money-cell"
+                                                th:text="|$${#numbers.formatDecimal(
+                                                    eligible.securityDeposit,
+                                                    1, 'COMMA', 2, 'POINT')}|">
+                                                $0.00
+                                            </td>
+                                            <td th:text="${eligible.inspectionApprovedAt != null
+                                                    ? #temporals.format(
+                                                        eligible.inspectionApprovedAt,
+                                                        'MMM d, yyyy')
+                                                    : 'Approved'}">
+                                                Approved
+                                            </td>
+                                            <td>
+                                                <form th:action="@{/admin/tenants/deposit-settlement}"
+                                                      method="post">
+                                                    <input type="hidden"
+                                                           name="leaseId"
+                                                           th:value="${eligible.leaseId}">
+                                                    <button class="button primary"
+                                                            type="submit">
+                                                        Create Draft
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </details>
+                </section>
+
+                <section class="deposit-review-section">
+                    <div class="deposit-section-heading">
+                        <div>
+                            <p class="admin-eyebrow">SETTLEMENT RECORDS</p>
+                            <h2>Review a Settlement</h2>
+                            <p>
+                                Save deductions, approve the final calculation, and record
+                                an external refund when it has been paid.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="deposit-empty-state"
+                         th:if="${depositSettlements == null
+                                 or #lists.isEmpty(depositSettlements)}">
+                        <span class="deposit-empty-icon" aria-hidden="true">▤</span>
+                        <div>
+                            <strong>No deposit settlements have been created yet.</strong>
+                            <p>Eligible terminated leases will be available above.</p>
+                        </div>
+                    </div>
+
+                    <div class="deposit-settlement-list"
+                         th:if="${depositSettlements != null
+                                 and !#lists.isEmpty(depositSettlements)}">
+                        <article class="deposit-settlement-card"
+                                 th:each="settlement : ${depositSettlements}">
+
+                            <div class="deposit-settlement-header">
+                                <div>
+                                    <p class="deposit-card-kicker"
+                                       th:text="|Unit ${settlement.unitNumber}|">
+                                        Unit A101
+                                    </p>
+                                    <h3 th:text="${settlement.residentName}">
+                                        Resident Name
+                                    </h3>
+                                    <p class="deposit-resident-email"
+                                       th:text="${settlement.residentEmail}">
+                                        resident@example.com
+                                    </p>
+                                </div>
+
+                                <span class="deposit-status-badge"
+                                      th:classappend="| deposit-status-${settlement.status}|"
+                                      th:text="${#strings.capitalize(settlement.status)}">
+                                    Draft
+                                </span>
+                            </div>
+
+                            <div class="deposit-detail-grid">
+                                <div>
+                                    <span>Lease period</span>
+                                    <strong th:text="|${#temporals.format(
+                                            settlement.leaseStartDate,
+                                            'MMM d, yyyy')} – ${#temporals.format(
+                                            settlement.leaseEndDate,
+                                            'MMM d, yyyy')}|">
+                                        Oct 16, 2026 – Oct 16, 2027
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Recorded security deposit</span>
+                                    <strong th:text="|$${#numbers.formatDecimal(
+                                            settlement.depositAmount,
+                                            1, 'COMMA', 2, 'POINT')}|">
+                                        $0.00
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Deductions</span>
+                                    <strong th:text="|$${#numbers.formatDecimal(
+                                            settlement.deductionsAmount,
+                                            1, 'COMMA', 2, 'POINT')}|">
+                                        $0.00
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Refundable amount</span>
+                                    <strong class="deposit-refund-amount"
+                                           th:text="|$${#numbers.formatDecimal(
+                                               settlement.refundAmount,
+                                               1, 'COMMA', 2, 'POINT')}|">
+                                        $0.00
+                                    </strong>
+                                </div>
+
+                                <div th:if="${settlement.amountDue.signum() > 0}">
+                                    <span>Amount due after deposit</span>
+                                    <strong class="deposit-amount-due"
+                                           th:text="|$${#numbers.formatDecimal(
+                                               settlement.amountDue,
+                                               1, 'COMMA', 2, 'POINT')}|">
+                                        $0.00
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="deposit-notes"
+                                 th:if="${settlement.deductionNotes != null
+                                         and !#strings.isEmpty(settlement.deductionNotes)}">
+                                <span>Deduction notes</span>
+                                <p th:text="${settlement.deductionNotes}">
+                                    Deduction details
+                                </p>
+                            </div>
+
+                            <div class="deposit-draft-actions"
+                                 th:if="${settlement.status == 'draft'}">
+                                <form class="deposit-edit-form"
+                                      th:action="@{/admin/tenants/deposit-settlement/{id}/draft(
+                                          id=${settlement.id})}"
+                                      method="post">
+                                    <h4>Settlement calculation</h4>
+
+                                    <label th:for="|deductions-${settlement.id}|">
+                                        Total deductions
+                                    </label>
+                                    <div class="deposit-money-input">
+                                        <span aria-hidden="true">$</span>
+                                        <input th:id="|deductions-${settlement.id}|"
+                                               name="deductionsAmount"
+                                               type="number"
+                                               min="0"
+                                               step="0.01"
+                                               required
+                                               th:value="${settlement.deductionsAmount}">
+                                    </div>
+
+                                    <label th:for="|deductionNotes-${settlement.id}|">
+                                        Explain deductions
+                                    </label>
+                                    <textarea th:id="|deductionNotes-${settlement.id}|"
+                                              name="deductionNotes"
+                                              rows="3"
+                                              maxlength="2000"
+                                              placeholder="List damage, cleaning, unpaid charges, or explain why no deductions apply."
+                                              th:text="${settlement.deductionNotes}"></textarea>
+
+                                    <button class="button secondary"
+                                            type="submit">
+                                        Save Draft Calculation
+                                    </button>
+                                </form>
+
+                                <form class="deposit-approve-form"
+                                      th:action="@{/admin/tenants/deposit-settlement/{id}/approve(
+                                          id=${settlement.id})}"
+                                      method="post">
+                                    <label class="deposit-confirm-label">
+                                        <input type="checkbox"
+                                               name="confirmed"
+                                               value="true"
+                                               required>
+                                        I reviewed the deposit, deductions, and calculated
+                                        amounts and approve this settlement.
+                                    </label>
+
+                                    <button class="button primary"
+                                            type="submit">
+                                        Approve Settlement
+                                    </button>
+                                    <p class="deposit-form-help">
+                                        Approval records the settlement. It does not send a refund.
+                                    </p>
+                                </form>
+                            </div>
+
+                            <div class="deposit-approved-panel"
+                                 th:if="${settlement.status == 'approved'
+                                         and settlement.refundAmount.signum() > 0}">
+                                <div>
+                                    <strong>Approved for refund</strong>
+                                    <p>
+                                        Record the refund only after payment has been completed
+                                        outside the application.
+                                    </p>
+                                </div>
+
+                                <form class="deposit-refund-form"
+                                      th:action="@{/admin/tenants/deposit-settlement/{id}/refund(
+                                          id=${settlement.id})}"
+                                      method="post">
+                                    <label th:for="|refundReference-${settlement.id}|">
+                                        Refund payment reference
+                                    </label>
+                                    <input th:id="|refundReference-${settlement.id}|"
+                                           name="refundReference"
+                                           type="text"
+                                           maxlength="150"
+                                           required
+                                           placeholder="Check number, transfer reference, or receipt ID">
+
+                                    <label class="deposit-confirm-label">
+                                        <input type="checkbox"
+                                               name="confirmed"
+                                               value="true"
+                                               required>
+                                        I confirm this refund has already been paid outside
+                                        Blue Moon Apartments.
+                                    </label>
+
+                                    <button class="button primary"
+                                            type="submit">
+                                        Record Refund Paid
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="deposit-complete-message"
+                                 th:if="${settlement.status == 'approved'
+                                         and settlement.refundAmount.signum() == 0}">
+                                <strong>Settlement approved; no refund is due.</strong>
+                                <span th:if="${settlement.amountDue.signum() > 0}"
+                                      th:text="|The remaining amount due is $${#numbers.formatDecimal(
+                                          settlement.amountDue,
+                                          1, 'COMMA', 2, 'POINT')}.|">
+                                    A remaining amount is due.
+                                </span>
+                            </div>
+
+                            <div class="deposit-complete-message"
+                                 th:if="${settlement.status == 'refunded'}">
+                                <strong>Refund recorded as paid</strong>
+                                <span th:text="|Reference: ${settlement.refundReference}|">
+                                    Reference: refund receipt
+                                </span>
+                                <small th:if="${settlement.refundRecordedAt != null}"
+                                       th:text="${#temporals.format(
+                                           settlement.refundRecordedAt,
+                                           'MMM d, yyyy h:mm a')}">
+                                    Nov 7, 2026 10:00 AM
+                                </small>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const workflow = document.getElementById("tenantWorkflow");
+
+            if (!workflow) {
+                return;
+            }
+
+            workflow.addEventListener("change", () => {
+                const destinations = {
+                    directory: workflow.dataset.directoryUrl,
+                    add: workflow.dataset.addUrl,
+                    lease: workflow.dataset.moveOutUrl,
+                    archive: workflow.dataset.archiveUrl,
+                    renewal: workflow.dataset.renewalUrl,
+                    transfer: workflow.dataset.transferUrl,
+                    inspection: workflow.dataset.inspectionUrl,
+                    "deposit-settlement": workflow.dataset.settlementUrl
+                };
+
+                if (workflow.value === "edit") {
+                    window.location.href = workflow.dataset.directoryUrl + "#residents";
+                    return;
+                }
+
+                const destination = destinations[workflow.value];
+
+                if (destination) {
+                    window.location.href = destination;
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

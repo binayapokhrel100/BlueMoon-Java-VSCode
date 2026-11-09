@@ -1,0 +1,487 @@
+/* Move-out inspection workflow */
+
+.inspection-page {
+    max-width: 1440px;
+}
+
+.inspection-page .tenant-page-heading {
+    margin-bottom: 22px;
+}
+
+.inspection-page .tenant-page-heading h1 {
+    margin-bottom: 8px;
+}
+
+.inspection-page .tenant-workflow {
+    max-width: 720px;
+    margin-bottom: 22px;
+}
+
+.inspection-page .tenant-workflow select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid #cbd9ec;
+    border-radius: 10px;
+    background: #fff;
+    color: #172b4d;
+    font: inherit;
+}
+
+.inspection-page .tenant-workflow select:focus,
+.inspection-action-form textarea:focus,
+.inspection-hold-form input:focus {
+    outline: none;
+    border-color: #4387ee;
+    box-shadow: 0 0 0 3px rgba(67, 135, 238, 0.16);
+}
+
+.inspection-page .tenant-stat-grid {
+    margin-bottom: 30px;
+}
+
+.inspection-page-heading {
+    margin: 8px 0 18px;
+}
+
+.inspection-page-heading h2 {
+    margin: 0 0 8px;
+    color: #172b4d;
+    font-size: clamp(1.65rem, 2.5vw, 2.1rem);
+    line-height: 1.2;
+}
+
+.inspection-page-heading p:last-child {
+    margin: 0;
+    color: #637b9d;
+    line-height: 1.6;
+}
+
+.inspection-info-banner {
+    margin-bottom: 22px;
+    padding: 16px 18px;
+    border: 1px solid #d7e6fb;
+    border-left: 4px solid #4387ee;
+    border-radius: 12px;
+    background: #f2f7ff;
+    color: #34577f;
+    line-height: 1.65;
+}
+
+.inspection-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.inspection-status-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 100px;
+    padding: 20px;
+    border: 1px solid #d8e4f2;
+    border-top: 3px solid #4387ee;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 16px rgba(25, 54, 91, 0.05);
+}
+
+.approval-status-card {
+    border-top-color: #21aa7a;
+}
+
+.hold-status-card {
+    border-top-color: #e6a23c;
+}
+
+.inspection-status-icon {
+    display: grid;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    background: #edf4ff;
+    color: #2868b6;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.approval-status-card .inspection-status-icon {
+    background: #e9f8f1;
+    color: #168052;
+}
+
+.hold-status-card .inspection-status-icon {
+    background: #fff5df;
+    color: #a46600;
+}
+
+.inspection-status-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.inspection-status-card small {
+    color: #7186a4;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.inspection-status-card strong {
+    color: #172b4d;
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.inspection-queue-panel {
+    padding: 26px;
+}
+
+.inspection-queue-panel .admin-panel-heading {
+    margin-bottom: 20px;
+}
+
+.inspection-queue-panel .admin-panel-heading h2 {
+    margin: 0 0 6px;
+    color: #172b4d;
+    font-size: 1.25rem;
+}
+
+.inspection-queue-panel .admin-panel-heading p {
+    margin: 0;
+    color: #7186a4;
+    line-height: 1.5;
+}
+
+.inspection-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 38px 22px;
+    border: 1px dashed #cbd9ec;
+    border-radius: 13px;
+    background: #f8fbff;
+    text-align: center;
+}
+
+.inspection-empty-icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 13px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e9f8f1;
+    color: #168052;
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.inspection-empty-state strong {
+    color: #203958;
+}
+
+.inspection-empty-state p {
+    margin: 7px 0 0;
+    color: #7186a4;
+    line-height: 1.5;
+}
+
+.inspection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.inspection-record {
+    padding: 22px;
+    border: 1px solid #d8e4f2;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.inspection-awaiting_inspection {
+    border-left: 4px solid #4387ee;
+}
+
+.inspection-awaiting_approval {
+    border-left: 4px solid #21aa7a;
+}
+
+.inspection-on_hold {
+    border-left: 4px solid #e6a23c;
+}
+
+.inspection-approved {
+    border-left: 4px solid #9aabc0;
+}
+
+.inspection-record-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #e5edf7;
+}
+
+.inspection-unit-label {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: #7990ae;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.inspection-record-header h3 {
+    margin: 0;
+    color: #172b4d;
+    font-size: 1.3rem;
+}
+
+.inspection-status-badge {
+    padding: 7px 11px;
+    border: 1px solid #d5e5fb;
+    border-radius: 999px;
+    background: #edf4ff;
+    color: #285c9f;
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.status-awaiting_approval {
+    border-color: #ccefe0;
+    background: #e9f8f1;
+    color: #168052;
+}
+
+.status-on_hold {
+    border-color: #f2dfaa;
+    background: #fff8e4;
+    color: #805500;
+}
+
+.status-approved {
+    border-color: #d8e4f2;
+    background: #f2f5f9;
+    color: #60748f;
+}
+
+.inspection-record-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 18px 0;
+}
+
+.inspection-record-meta > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.inspection-record-meta span,
+.inspection-note > span {
+    color: #7a8da8;
+    font-size: 0.77rem;
+    font-weight: 700;
+}
+
+.inspection-record-meta strong {
+    color: #203958;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+    text-transform: capitalize;
+}
+
+.inspection-note {
+    margin: 0 0 15px;
+    padding: 14px 16px;
+    border: 1px solid #e5edf7;
+    border-radius: 10px;
+    background: #f8fbff;
+}
+
+.inspection-note p {
+    margin: 6px 0 0;
+    color: #405875;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+.hold-note {
+    border-color: #f2dfaa;
+    background: #fffaf0;
+}
+
+.inspection-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr);
+    gap: 18px;
+    margin-top: 17px;
+    padding-top: 18px;
+    border-top: 1px solid #e5edf7;
+}
+
+.inspection-action-form,
+.inspection-hold-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.inspection-action-form label,
+.inspection-hold-form label {
+    color: #405b7e;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.inspection-action-form textarea,
+.inspection-hold-form input {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #cbd9ec;
+    border-radius: 9px;
+    background: #fff;
+    color: #172b4d;
+    font: inherit;
+}
+
+.inspection-action-form textarea {
+    min-height: 96px;
+    padding: 12px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.inspection-hold-form input {
+    min-height: 44px;
+    padding: 0 12px;
+}
+
+.inspection-action-form textarea::placeholder,
+.inspection-hold-form input::placeholder {
+    color: #9aabc0;
+}
+
+.inspection-action-form .button {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    background: #174b86;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.inspection-action-form .button:hover {
+    background: #103d72;
+}
+
+.inspection-secondary-button {
+    min-height: 42px;
+    padding: 0 15px;
+    border: 1px solid #e3c77f;
+    border-radius: 9px;
+    background: #fff8e4;
+    color: #805500;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.inspection-secondary-button:hover {
+    background: #fff0c7;
+}
+
+.inspection-complete-message,
+.inspection-hold-message {
+    margin-top: 17px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    line-height: 1.5;
+}
+
+.inspection-complete-message {
+    border: 1px solid #ccefe0;
+    background: #e9f8f1;
+    color: #13764b;
+}
+
+.inspection-hold-message {
+    border: 1px solid #f2dfaa;
+    background: #fff8e4;
+    color: #805500;
+}
+
+.inspection-history-heading {
+    margin: 30px 0 15px;
+    padding-top: 24px;
+    border-top: 1px solid #d8e4f2;
+}
+
+.inspection-history-heading h2 {
+    margin: 0 0 6px;
+    color: #172b4d;
+    font-size: 1.5rem;
+}
+
+.inspection-history-heading p:last-child {
+    margin: 0;
+    color: #7186a4;
+}
+
+@media (max-width: 900px) {
+    .inspection-status-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .inspection-record-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .inspection-queue-panel {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 640px) {
+    .inspection-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .inspection-record-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .inspection-record {
+        padding: 17px;
+    }
+
+    .inspection-record-header {
+        flex-direction: column;
+    }
+
+    .inspection-queue-panel {
+        padding: 17px;
+    }
+
+    .inspection-action-form .button,
+    .inspection-secondary-button {
+        width: 100%;
+    }
+}

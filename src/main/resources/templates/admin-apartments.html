@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apartment Management | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-apartments.css}">
+</head>
+
+<body>
+    <div class="admin-layout">
+
+        <aside th:replace="~{fragments/admin-sidebar :: sidebar('apartments')}"></aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div>
+                    <a th:href="@{/admin}">Blue Moon Apartments</a>
+                    <span class="breadcrumb-separator">›</span>
+                    <strong>Apartment Management</strong>
+                </div>
+                <a th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="apartments-page">
+                <section class="page-heading">
+                    <p class="eyebrow">PROPERTY OPERATIONS</p>
+                    <h1>Apartment Management</h1>
+                    <p>
+                        Monitor apartment availability, review unit assignments,
+                        and manage apartment details.
+                    </p>
+                </section>
+
+                <form class="workflow-picker" method="get" th:action="@{/admin/apartments}">
+                    <label for="workflow">Select Apartment Workflow</label>
+                    <select id="workflow" name="workflow" onchange="this.form.submit()">
+                        <option value="availability" th:selected="${workflow == 'availability'}">
+                            Availability Dashboard
+                        </option>
+                        <option value="directory" th:selected="${workflow == 'directory'}">
+                            Apartment Directory
+                        </option>
+                        <option value="add" th:selected="${workflow == 'add'}">
+                            Add Apartment
+                        </option>
+                        <option value="edit" th:selected="${workflow == 'edit'}">
+                            Edit Apartment
+                        </option>
+                    </select>
+                </form>
+
+                <div class="feedback success" th:if="${successMessage != null}" th:text="${successMessage}">
+                    Apartment changes saved.
+                </div>
+
+                <div class="feedback error" th:if="${errorMessage != null}" th:text="${errorMessage}">
+                    The apartment could not be saved.
+                </div>
+
+                <section class="summary-grid" th:if="${workflow == 'availability'}">
+                    <article class="summary-card">
+                        <span>Total Apartments</span>
+                        <strong th:text="${totalApartments}">0</strong>
+                        <small>Units in the property</small>
+                    </article>
+
+                    <article class="summary-card summary-card-blue">
+                        <span>Occupied</span>
+                        <strong th:text="${occupiedApartments}">0</strong>
+                        <small>Currently assigned units</small>
+                    </article>
+
+                    <article class="summary-card summary-card-green">
+                        <span>Vacant — Available</span>
+                        <strong th:text="${availableApartments}">0</strong>
+                        <small>Ready for a new assignment</small>
+                    </article>
+
+                    <article class="summary-card summary-card-amber">
+                        <span>Inspection Holds</span>
+                        <strong th:text="${inspectionHolds}">0</strong>
+                        <small>Not cleared for occupancy</small>
+                    </article>
+
+                    <article class="summary-card summary-card-purple">
+                        <span>Needs Review</span>
+                        <strong th:text="${needsReview}">0</strong>
+                        <small>Inspection is in progress</small>
+                    </article>
+
+                    <article class="summary-card summary-card-red">
+                        <span>Repairs Required</span>
+                        <strong th:text="${repairsRequired}">0</strong>
+                        <small>On hold pending resolution</small>
+                    </article>
+                </section>
+
+                <section class="summary-grid directory-summary" th:if="${workflow == 'directory'}">
+                    <article class="summary-card">
+                        <span>Total Apartments</span>
+                        <strong th:text="${totalApartments}">0</strong>
+                        <small>Units in the property</small>
+                    </article>
+
+                    <article class="summary-card summary-card-blue">
+                        <span>Marked Occupied</span>
+                        <strong th:text="${occupiedApartments}">0</strong>
+                        <small>Stored occupancy status</small>
+                    </article>
+
+                    <article class="summary-card summary-card-green">
+                        <span>Marked Vacant</span>
+                        <strong th:text="${totalApartments - occupiedApartments}">0</strong>
+                        <small>Check availability before assignment</small>
+                    </article>
+                </section>
+
+                <!-- Availability dashboard -->
+                <section th:if="${workflow == 'availability'}">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">LIVE UNIT STATUS</p>
+                            <h2>Find an Apartment</h2>
+                        </div>
+                        <p>
+                            Availability accounts for occupancy and move-out inspection holds.
+                        </p>
+                    </div>
+
+                    <form class="filter-panel" method="get" th:action="@{/admin/apartments}">
+                        <input type="hidden" name="workflow" value="availability">
+
+                        <label class="field search-field">
+                            <span>Search by unit or resident</span>
+                            <input type="search" name="search" placeholder="Example: A101 or resident name"
+                                th:value="${search}">
+                        </label>
+
+                        <label class="field">
+                            <span>Availability status</span>
+                            <select name="availability">
+                                <option value="all" th:selected="${availability == 'all'}">
+                                    All statuses
+                                </option>
+                                <option value="occupied" th:selected="${availability == 'occupied'}">
+                                    Occupied
+                                </option>
+                                <option value="available" th:selected="${availability == 'available'}">
+                                    Vacant — Available
+                                </option>
+                                <option value="hold" th:selected="${availability == 'hold'}">
+                                    Inspection Hold
+                                </option>
+                            </select>
+                        </label>
+
+                        <div class="filter-actions">
+                            <button class="button primary" type="submit">
+                                Apply filters
+                            </button>
+                            <a class="button secondary" th:href="@{/admin/apartments(workflow='availability')}">
+                                Clear
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="table-meta">
+                        Showing
+                        <strong th:text="${#lists.size(apartments)}">0</strong>
+                        of
+                        <strong th:text="${totalApartments}">0</strong>
+                        apartments
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Availability</th>
+                                    <th>Assigned Resident</th>
+                                    <th>Floor</th>
+                                    <th>Bedrooms</th>
+                                    <th>Bathrooms</th>
+                                    <th>Listed Rent</th>
+                                    <th>Active Residents</th>
+                                    <th>Next Step</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="apartment : ${apartments}">
+                                    <td class="unit-cell" th:text="${apartment.unitNumber()}">
+                                        1001
+                                    </td>
+                                    <td>
+                                        <span class="status-pill" th:classappend="${apartmentAvailability[apartment.id()] == 'Occupied'
+                                          ? ' status-occupied'
+                                          : (apartmentAvailability[apartment.id()] == 'Inspection Hold'
+                                              ? ' status-hold'
+                                              : ' status-available')}"
+                                            th:text="${apartmentAvailability[apartment.id()]}">
+                                            Vacant — Available
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span th:with="unitResidents=${activeResidentsByUnit[apartment.unitNumber()]}"
+                                            th:text="${unitResidents != null and !unitResidents.isEmpty() ? #strings.listJoin(unitResidents.![firstName + ' ' + lastName], ', ') : '—'}">
+                                            —
+                                        </span>
+                                    </td>
+                                    <td th:text="${apartment.floor() != null
+                                ? apartment.floor() : '—'}">
+                                        1
+                                    </td>
+                                    <td th:text="${apartment.bedrooms()}">1</td>
+                                    <td th:text="${apartment.bathrooms()}">1.0</td>
+                                    <td th:text="${'$' + #numbers.formatDecimal(
+                                apartment.monthlyRent(), 1, 'COMMA', 2, 'POINT')}">
+                                        $1,000.00
+                                    </td>
+                                    <td th:with="unitResidents=${activeResidentsByUnit[apartment.unitNumber()]}"
+                                        th:text="${unitResidents != null
+                                    ? #lists.size(unitResidents) : 0}">
+                                        0
+                                    </td>
+                                    <td>
+                                        <a class="table-link" th:href="@{/admin/apartments(
+                                       workflow='availability',
+                                       apartmentId=${apartment.id()})}">
+                                            View details
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr th:if="${apartments == null or apartments.isEmpty()}">
+                                    <td class="empty-row" colspan="9">
+                                        No apartments match these filters.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="detail-card" th:if="${selectedApartment != null}">
+                        <div class="detail-heading">
+                            <div>
+                                <p class="eyebrow">UNIT DETAILS</p>
+                                <h2>
+                                    Apartment
+                                    <span th:text="${selectedApartment.unitNumber()}">1001</span>
+                                </h2>
+                            </div>
+                            <span class="status-pill" th:classappend="${apartmentAvailability[selectedApartment.id()] == 'Occupied'
+                                  ? ' status-occupied'
+                                  : (apartmentAvailability[selectedApartment.id()] == 'Inspection Hold'
+                                      ? ' status-hold'
+                                      : ' status-available')}"
+                                th:text="${apartmentAvailability[selectedApartment.id()]}">
+                                Vacant — Available
+                            </span>
+                        </div>
+
+                        <div class="detail-grid">
+                            <div>
+                                <span>Floor</span>
+                                <strong th:text="${selectedApartment.floor() != null
+                                ? selectedApartment.floor() : 'Unspecified'}">
+                                    1
+                                </strong>
+                            </div>
+                            <div>
+                                <span>Bedrooms</span>
+                                <strong th:text="${selectedApartment.bedrooms()}">1</strong>
+                            </div>
+                            <div>
+                                <span>Bathrooms</span>
+                                <strong th:text="${selectedApartment.bathrooms()}">1.0</strong>
+                            </div>
+                            <div>
+                                <span>Listed monthly rent</span>
+                                <strong th:text="${'$' + #numbers.formatDecimal(
+                                selectedApartment.monthlyRent(),
+                                1, 'COMMA', 2, 'POINT')}">
+                                    $1,000.00
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="resident-list">
+                            <strong>Active residents</strong>
+                            <span th:with="unitResidents=${activeResidentsByUnit[selectedApartment.unitNumber()]}"
+                                th:text="${unitResidents != null and !unitResidents.isEmpty()
+                                  ? unitResidents.![firstName + ' ' + lastName].join(', ')
+                                  : 'No active residents assigned'}">
+                                No active residents assigned
+                            </span>
+                        </div>
+
+                        <div class="notice success-notice" th:if="${apartmentAvailability[selectedApartment.id()]
+                             == 'Vacant — Available'}">
+                            This apartment is eligible for a new resident assignment.
+                        </div>
+
+                        <div class="notice warning-notice" th:if="${apartmentAvailability[selectedApartment.id()]
+                             == 'Inspection Hold'}">
+                            This apartment is not available for assignment until its
+                            move-out inspection is approved.
+                        </div>
+                    </div>
+
+                    <p class="page-note">
+                        Complete inspection reports and approve release in Tenant Management
+                        → Move-Out Inspection. Assign residents through Tenant Management.
+                    </p>
+                </section>
+
+                <!-- Apartment directory -->
+                <section th:if="${workflow == 'directory'}">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">PROPERTY INVENTORY</p>
+                            <h2>Apartment Directory</h2>
+                        </div>
+                        <p>
+                            Review unit specifications, occupancy, and assigned residents.
+                        </p>
+                    </div>
+
+                    <form class="filter-panel" method="get" th:action="@{/admin/apartments}">
+                        <input type="hidden" name="workflow" value="directory">
+
+                        <label class="field search-field">
+                            <span>Search apartments</span>
+                            <input type="search" name="search" placeholder="Unit number or resident name"
+                                th:value="${search}">
+                        </label>
+
+                        <label class="field">
+                            <span>Occupancy</span>
+                            <select name="availability">
+                                <option value="all" th:selected="${availability == 'all'}">
+                                    All
+                                </option>
+                                <option value="occupied" th:selected="${availability == 'occupied'}">
+                                    Occupied
+                                </option>
+                                <option value="vacant" th:selected="${availability == 'vacant'}">
+                                    Vacant
+                                </option>
+                                <option value="hold" th:selected="${availability == 'hold'}">
+                                    Inspection Hold
+                                </option>
+                            </select>
+                        </label>
+
+                        <div class="filter-actions">
+                            <button class="button primary" type="submit">
+                                Apply filters
+                            </button>
+                            <a class="button secondary" th:href="@{/admin/apartments(workflow='directory')}">
+                                Clear
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="table-meta">
+                        Showing
+                        <strong th:text="${#lists.size(apartments)}">0</strong>
+                        of
+                        <strong th:text="${totalApartments}">0</strong>
+                        apartments
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Floor</th>
+                                    <th>Bedrooms</th>
+                                    <th>Bathrooms</th>
+                                    <th>Monthly Rent</th>
+                                    <th>Availability</th>
+                                    <th>Active Residents</th>
+                                    <th>Assigned Residents</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="apartment : ${apartments}">
+                                    <td class="unit-cell" th:text="${apartment.unitNumber()}">
+                                        1001
+                                    </td>
+                                    <td th:text="${apartment.floor() != null
+                                ? apartment.floor() : '—'}">
+                                        1
+                                    </td>
+                                    <td th:text="${apartment.bedrooms()}">1</td>
+                                    <td th:text="${apartment.bathrooms()}">1.0</td>
+                                    <td th:text="${'$' + #numbers.formatDecimal(
+                                apartment.monthlyRent(), 1, 'COMMA', 2, 'POINT')}">
+                                        $1,000.00
+                                    </td>
+                                    <td>
+                                        <span class="status-pill" th:classappend="${apartmentAvailability[apartment.id()] == 'Occupied'
+                                          ? ' status-occupied'
+                                          : (apartmentAvailability[apartment.id()] == 'Inspection Hold'
+                                              ? ' status-hold'
+                                              : ' status-available')}"
+                                            th:text="${apartmentAvailability[apartment.id()]}">
+                                            Vacant — Available
+                                        </span>
+                                    </td>
+                                    <td th:with="unitResidents=${activeResidentsByUnit[apartment.unitNumber()]}"
+                                        th:text="${unitResidents != null
+                                    ? #lists.size(unitResidents) : 0}">
+                                        0
+                                    </td>
+                                    <td th:with="unitResidents=${activeResidentsByUnit[apartment.unitNumber()]}"
+                                        th:text="${unitResidents != null and !unitResidents.isEmpty()
+                                    ? unitResidents.![firstName + ' ' + lastName].join(', ')
+                                    : '—'}">
+                                        —
+                                    </td>
+                                    <td>
+                                        <a class="table-link" th:href="@{/admin/apartments(
+                                       workflow='availability',
+                                       apartmentId=${apartment.id()})}">
+                                            Inspect
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr th:if="${apartments == null or apartments.isEmpty()}">
+                                    <td class="empty-row" colspan="9">
+                                        No apartments match these filters.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Add apartment form -->
+                <section th:if="${workflow == 'add'}" class="form-section">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">UNIT SETUP</p>
+                            <h2>Create a New Apartment</h2>
+                        </div>
+                        <p>New units start vacant. Assign residents through Tenant Management.</p>
+                    </div>
+
+                    <form class="editor-card" method="post" th:action="@{/admin/apartments/create}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+                            th:if="${_csrf != null}">
+
+                        <label class="field">
+                            <span>Unit number <b>*</b></span>
+                            <input type="text" name="unitNumber" maxlength="20" placeholder="Example: 1001" required>
+                        </label>
+
+                        <div class="form-row three-columns">
+                            <label class="field">
+                                <span>Floor</span>
+                                <input type="number" name="floor" min="0" value="1">
+                            </label>
+                            <label class="field">
+                                <span>Bedrooms <b>*</b></span>
+                                <input type="number" name="bedrooms" min="1" value="1" required>
+                            </label>
+                            <label class="field">
+                                <span>Bathrooms <b>*</b></span>
+                                <input type="number" name="bathrooms" min="0.5" step="0.5" value="1.0" required>
+                            </label>
+                        </div>
+
+                        <div class="form-row two-columns">
+                            <label class="field">
+                                <span>Square feet</span>
+                                <input type="number" name="squareFeet" min="1" placeholder="Example: 850">
+                            </label>
+                            <label class="field">
+                                <span>Monthly rent ($) <b>*</b></span>
+                                <input type="number" name="monthlyRent" min="0.01" step="0.01" placeholder="1200.00"
+                                    required>
+                            </label>
+                        </div>
+
+                        <h3 class="form-subheading">Unit Features</h3>
+
+                        <label class="field">
+                            <span>Parking</span>
+                            <select name="parkingType">
+                                <option value="None">No parking</option>
+                                <option value="Open Parking">Open parking</option>
+                                <option value="Covered Garage">Covered garage</option>
+                            </select>
+                        </label>
+
+                        <div class="checkbox-row">
+                            <label class="checkbox-field">
+                                <input type="checkbox" name="hasPatio" value="true">
+                                <span>Patio included</span>
+                            </label>
+                            <label class="checkbox-field">
+                                <input type="checkbox" name="petsAllowed" value="true">
+                                <span>Pets allowed</span>
+                            </label>
+                        </div>
+
+                        <div class="form-row two-columns">
+                            <label class="field">
+                                <span>Pet deposit ($)</span>
+                                <input type="number" name="petDeposit" min="0" step="0.01" value="0.00">
+                            </label>
+                            <label class="field">
+                                <span>Monthly pet rent ($)</span>
+                                <input type="number" name="monthlyPetRent" min="0" step="0.01" value="0.00">
+                            </label>
+                        </div>
+
+                        <button class="button primary" type="submit">Create Apartment</button>
+                    </form>
+                </section>
+
+                <!-- Edit apartment form -->
+                <section th:if="${workflow == 'edit'}" class="form-section">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">UNIT DETAILS</p>
+                            <h2>Update an Existing Apartment</h2>
+                        </div>
+                        <p>Listed rent changes do not alter existing lease terms or payments.</p>
+                    </div>
+
+                    <form class="selection-card" method="get" th:action="@{/admin/apartments}">
+                        <input type="hidden" name="workflow" value="edit">
+                        <label class="field">
+                            <span>Select apartment</span>
+                            <select name="apartmentId" required>
+                                <option th:each="apartment : ${allApartments}" th:value="${apartment.id()}" th:selected="${selectedApartmentId != null
+                                        and selectedApartmentId == apartment.id()}"
+                                    th:text="${'Unit ' + apartment.unitNumber()}">
+                                    Unit 1001
+                                </option>
+                            </select>
+                        </label>
+                        <button class="button secondary" type="submit">Load apartment</button>
+                    </form>
+
+                    <form class="editor-card" method="post" th:if="${selectedApartment != null}" th:action="@{/admin/apartments/{apartmentId}/update(
+                          apartmentId=${selectedApartment.id()})}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+                            th:if="${_csrf != null}">
+
+                        <label class="field">
+                            <span>Unit number <b>*</b></span>
+                            <input type="text" name="unitNumber" maxlength="20"
+                                th:value="${selectedApartment.unitNumber()}" required>
+                        </label>
+
+                        <div class="form-row three-columns">
+                            <label class="field">
+                                <span>Floor</span>
+                                <input type="number" name="floor" min="0" th:value="${selectedApartment.floor()}">
+                            </label>
+                            <label class="field">
+                                <span>Bedrooms <b>*</b></span>
+                                <input type="number" name="bedrooms" min="1" th:value="${selectedApartment.bedrooms()}"
+                                    required>
+                            </label>
+                            <label class="field">
+                                <span>Bathrooms <b>*</b></span>
+                                <input type="number" name="bathrooms" min="0.5" step="0.5"
+                                    th:value="${selectedApartment.bathrooms()}" required>
+                            </label>
+                        </div>
+
+                        <div class="form-row two-columns">
+                            <label class="field">
+                                <span>Square feet</span>
+                                <input type="number" name="squareFeet" min="1"
+                                    th:value="${selectedApartment.squareFeet()}">
+                            </label>
+                            <label class="field">
+                                <span>Monthly rent ($) <b>*</b></span>
+                                <input type="number" name="monthlyRent" min="0.01" step="0.01"
+                                    th:value="${selectedApartment.monthlyRent()}" required>
+                            </label>
+                        </div>
+
+                        <h3 class="form-subheading">Unit Features</h3>
+
+                        <label class="field">
+                            <span>Parking</span>
+                            <select name="parkingType">
+                                <option value="None" th:selected="${selectedApartment.parkingType() == 'None'}">
+                                    No parking
+                                </option>
+                                <option value="Open Parking"
+                                    th:selected="${selectedApartment.parkingType() == 'Open Parking'}">
+                                    Open parking
+                                </option>
+                                <option value="Covered Garage"
+                                    th:selected="${selectedApartment.parkingType() == 'Covered Garage'}">
+                                    Covered garage
+                                </option>
+                            </select>
+                        </label>
+
+                        <div class="checkbox-row">
+                            <label class="checkbox-field">
+                                <input type="checkbox" name="hasPatio" value="true"
+                                    th:checked="${selectedApartment.hasPatio()}">
+                                <span>Patio included</span>
+                            </label>
+                            <label class="checkbox-field">
+                                <input type="checkbox" name="petsAllowed" value="true"
+                                    th:checked="${selectedApartment.petsAllowed()}">
+                                <span>Pets allowed</span>
+                            </label>
+                        </div>
+
+                        <div class="form-row two-columns">
+                            <label class="field">
+                                <span>Pet deposit ($)</span>
+                                <input type="number" name="petDeposit" min="0" step="0.01"
+                                    th:value="${selectedApartment.petDeposit()}">
+                            </label>
+                            <label class="field">
+                                <span>Monthly pet rent ($)</span>
+                                <input type="number" name="monthlyPetRent" min="0" step="0.01"
+                                    th:value="${selectedApartment.monthlyPetRent()}">
+                            </label>
+                        </div>
+
+                        <button class="button primary" type="submit">
+                            Save Apartment Changes
+                        </button>
+                    </form>
+
+                    <div class="notice info-notice">
+                        Editing the unit’s listed rent does not change existing lease terms or payments.
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

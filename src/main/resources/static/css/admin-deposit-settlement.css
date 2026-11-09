@@ -1,0 +1,477 @@
+.deposit-settlement-page {
+    max-width: 1500px;
+}
+
+.deposit-page-heading {
+    margin: 28px 0 18px;
+}
+
+.deposit-page-heading h2,
+.deposit-section-heading h2 {
+    margin: 0 0 8px;
+    color: #192d4f;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.deposit-page-heading > p:last-child,
+.deposit-section-heading > div > p:last-child {
+    margin: 0;
+    color: #7185a4;
+    font-size: 14px;
+}
+
+.deposit-info-banner {
+    margin: 18px 0;
+    padding: 16px 18px;
+    border: 1px solid #d9e8ff;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #24518e;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.deposit-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0 26px;
+}
+
+.deposit-summary-card {
+    display: flex;
+    min-height: 94px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 20px;
+    border: 1px solid #d8e3f1;
+    border-top: 3px solid #3984f5;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 5px 15px rgba(25, 45, 79, 0.05);
+}
+
+.deposit-summary-card span {
+    color: #7185a4;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.deposit-summary-card strong {
+    color: #192d4f;
+    font-size: 27px;
+    line-height: 1;
+}
+
+.deposit-summary-approved {
+    border-top-color: #27ae7a;
+}
+
+.deposit-summary-refunded {
+    border-top-color: #7487a5;
+}
+
+.deposit-panel,
+.deposit-review-section {
+    margin-top: 20px;
+}
+
+.deposit-create-details,
+.deposit-settlement-card {
+    overflow: hidden;
+    border: 1px solid #d8e3f1;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 5px 15px rgba(25, 45, 79, 0.05);
+}
+
+.deposit-create-details > summary {
+    padding: 17px 20px;
+    color: #192d4f;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.deposit-create-details[open] > summary {
+    border-bottom: 1px solid #e5ebf3;
+}
+
+.deposit-create-content {
+    padding: 20px;
+}
+
+.deposit-empty-state {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid #dce9f7;
+    border-radius: 11px;
+    background: #f5f9fe;
+    color: #334b6e;
+}
+
+.deposit-empty-state strong {
+    display: block;
+    color: #233b5e;
+    font-size: 14px;
+}
+
+.deposit-empty-state p {
+    margin: 6px 0 0;
+    color: #7185a4;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.deposit-empty-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: 10px;
+    background: #e8f1ff;
+    color: #2875dc;
+    font-weight: 800;
+}
+
+.deposit-table-scroll {
+    overflow-x: auto;
+}
+
+.deposit-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+}
+
+.deposit-table th {
+    padding: 12px 14px;
+    background: #f5f8fc;
+    color: #7185a4;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.deposit-table td {
+    padding: 14px;
+    border-top: 1px solid #e8eef5;
+    color: #334b6e;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.deposit-table td strong,
+.deposit-table td small {
+    display: block;
+}
+
+.deposit-table td small {
+    margin-top: 4px;
+    color: #8192aa;
+    font-size: 12px;
+}
+
+.money-cell {
+    color: #192d4f !important;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.deposit-section-heading {
+    margin: 38px 0 18px;
+    padding-top: 26px;
+    border-top: 1px solid #d8e1ec;
+}
+
+.deposit-section-heading .admin-eyebrow {
+    margin: 0 0 7px;
+}
+
+.deposit-settlement-list {
+    display: grid;
+    gap: 18px;
+}
+
+.deposit-settlement-card {
+    padding: 22px;
+}
+
+.deposit-settlement-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e8eef5;
+}
+
+.deposit-card-kicker {
+    margin: 0 0 5px;
+    color: #7185a4;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.deposit-settlement-header h3 {
+    margin: 0;
+    color: #192d4f;
+    font-size: 19px;
+}
+
+.deposit-resident-email {
+    margin: 5px 0 0;
+    color: #7185a4;
+    font-size: 13px;
+}
+
+.deposit-status-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #fff4dd;
+    color: #9b6500;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.deposit-status-approved {
+    background: #e8f1ff;
+    color: #2864b3;
+}
+
+.deposit-status-refunded {
+    background: #e4f7ee;
+    color: #14764f;
+}
+
+.deposit-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 20px 0;
+}
+
+.deposit-detail-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.deposit-detail-grid span,
+.deposit-notes > span {
+    color: #7185a4;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.deposit-detail-grid strong {
+    color: #243b5f;
+    font-size: 14px;
+}
+
+.deposit-detail-grid .deposit-refund-amount {
+    color: #14815a;
+    font-size: 16px;
+}
+
+.deposit-detail-grid .deposit-amount-due {
+    color: #a84b32;
+}
+
+.deposit-notes {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #f5f8fc;
+}
+
+.deposit-notes p {
+    margin: 7px 0 0;
+    color: #334b6e;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+.deposit-draft-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    gap: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e8eef5;
+}
+
+.deposit-edit-form,
+.deposit-approve-form,
+.deposit-refund-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.deposit-edit-form h4 {
+    margin: 0 0 3px;
+    color: #192d4f;
+    font-size: 15px;
+}
+
+.deposit-edit-form label,
+.deposit-refund-form label:not(.deposit-confirm-label) {
+    color: #526b8e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.deposit-edit-form textarea,
+.deposit-edit-form input,
+.deposit-refund-form input {
+    width: 100%;
+    border: 1px solid #d2deed;
+    border-radius: 9px;
+    background: #fbfcfe;
+    color: #20395e;
+    font: inherit;
+    font-size: 14px;
+}
+
+.deposit-edit-form textarea,
+.deposit-refund-form input {
+    padding: 11px 12px;
+}
+
+.deposit-edit-form textarea {
+    min-height: 86px;
+    resize: vertical;
+}
+
+.deposit-money-input {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid #d2deed;
+    border-radius: 9px;
+    background: #fbfcfe;
+}
+
+.deposit-money-input span {
+    padding-left: 12px;
+    color: #7185a4;
+    font-size: 14px;
+}
+
+.deposit-money-input input {
+    border: 0;
+    background: transparent;
+    outline: none;
+}
+
+.deposit-confirm-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #465f82;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.deposit-confirm-label input {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    margin: 2px 0 0;
+    accent-color: #2875dc;
+}
+
+.deposit-form-help {
+    margin: 0;
+    color: #7185a4;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.deposit-approved-panel {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.8fr) minmax(300px, 1.2fr);
+    gap: 20px;
+    padding: 18px;
+    border: 1px solid #dce9f7;
+    border-radius: 11px;
+    background: #f5f9fe;
+}
+
+.deposit-approved-panel > div strong {
+    color: #1d4f88;
+    font-size: 14px;
+}
+
+.deposit-approved-panel > div p {
+    margin: 7px 0 0;
+    color: #7185a4;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.deposit-complete-message {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 15px 17px;
+    border-radius: 10px;
+    background: #eaf7f0;
+    color: #176947;
+    font-size: 13px;
+}
+
+.deposit-complete-message strong {
+    font-size: 14px;
+}
+
+.deposit-complete-message small {
+    color: #58816d;
+}
+
+@media (max-width: 900px) {
+    .deposit-detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .deposit-draft-actions,
+    .deposit-approved-panel {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .deposit-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .deposit-settlement-card {
+        padding: 16px;
+    }
+
+    .deposit-settlement-header {
+        flex-direction: column;
+    }
+
+    .deposit-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,66 @@
+<aside class="admin-sidebar"
+       th:fragment="sidebar(activePage)"
+       xmlns:th="http://www.thymeleaf.org">
+
+    <a class="admin-brand" th:href="@{/administrator}">
+        <span class="admin-brand-mark">☾</span>
+        <span>
+            <strong>Blue Moon</strong>
+            <small>MANAGEMENT PORTAL</small>
+        </span>
+    </a>
+
+    <span class="admin-role-badge">ADMINISTRATOR</span>
+
+    <nav class="admin-nav" aria-label="Administrator navigation">
+        <p class="admin-nav-heading">WORKSPACE</p>
+
+        <a class="admin-nav-link"
+           th:href="@{/administrator}"
+           th:classappend="${activePage == 'home' ? ' active' : ''}">
+            <span>▦</span> Administrator Home
+        </a>
+
+        <a class="admin-nav-link"
+           th:href="@{/administrator/residents}"
+           th:classappend="${activePage == 'residents' ? ' active' : ''}">
+            <span>♧</span> Search Residents
+        </a>
+
+        <p class="admin-nav-heading">OPERATIONS</p>
+
+        <a class="admin-nav-link"
+           th:href="@{/admin/maintenance}"
+           th:classappend="${activePage == 'maintenance' ? ' active' : ''}">
+            <span>⚒</span> Maintenance
+        </a>
+
+        <p class="admin-nav-heading">COMMUNICATION</p>
+
+        <a class="admin-nav-link"
+           th:href="@{/admin/announcements}"
+           th:classappend="${activePage == 'announcements' ? ' active' : ''}">
+            <span>⚑</span> Announcements
+        </a>
+
+        <a class="admin-nav-link"
+           th:href="@{/admin/community-news}"
+           th:classappend="${activePage == 'community-news' ? ' active' : ''}">
+            <span>▤</span> Community News
+        </a>
+    </nav>
+
+    <div class="admin-sidebar-user">
+        <span class="admin-avatar">BM</span>
+        <span>
+            <strong th:text="${adminName != null ? adminName : 'Administrator'}">
+                Administrator
+            </strong>
+            <small>Administrator account</small>
+        </span>
+    </div>
+
+    <a class="admin-signout" th:href="@{/logout}">
+        ⇥ &nbsp; Sign Out
+    </a>
+</aside>

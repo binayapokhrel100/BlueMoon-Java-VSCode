@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="resident-sidebar"
+       th:fragment="sidebar(activePage)">
+
+    <a class="resident-sidebar-brand" th:href="@{/resident/security}">
+        <span class="resident-logo">☾</span>
+        <span>
+            <strong>Blue Moon</strong>
+            <small>RESIDENT PORTAL</small>
+        </span>
+    </a>
+
+    <div class="sidebar-account-label">RESIDENT ACCOUNT</div>
+
+    <nav class="resident-nav" aria-label="Resident navigation">
+        <span class="nav-heading">NAVIGATION</span>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'dashboard' ? ' active' : ''}"
+           th:href="@{/resident}">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'payments' ? ' active' : ''}"
+           th:href="@{/resident/payments}">
+            <span>▤</span> Payments
+        </a>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'maintenance' ? ' active' : ''}"
+           th:href="@{/resident/maintenance}">
+            <span>⚒</span> Maintenance
+        </a>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'announcements' ? ' active' : ''}"
+           th:href="@{/resident/announcements}">
+            <span>⚑</span> Announcements
+        </a>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'community' ? ' active' : ''}"
+           th:href="@{/resident/community}">
+            <span>♧</span> Community News
+        </a>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'notifications' ? ' active' : ''}"
+           th:href="@{/resident/notifications}">
+            <span>♧</span> Notifications
+        </a>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'lease' ? ' active' : ''}"
+           th:href="@{/resident/lease}">
+            <span>▧</span> My Lease
+        </a>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'profile' ? ' active' : ''}"
+           th:href="@{/resident/profile}">
+            <span>♙</span> Profile
+        </a>
+
+        <a class="nav-link"
+           th:classappend="${activePage == 'security' ? ' active' : ''}"
+           th:href="@{/resident/security}">
+            <span>⬡</span> Security
+        </a>
+
+        <span class="nav-heading assistant-heading">ASSISTANT</span>
+
+        <button class="nav-link assistant-nav-button"
+                type="button"
+                id="openResidentAssistant"
+                aria-haspopup="dialog"
+                aria-controls="residentAssistantWidget"
+                aria-expanded="false">
+            <span>▱</span> Blue Moon Assistant
+        </button>
+    </nav>
+
+    <div class="sidebar-user">
+        <span class="sidebar-avatar"
+              th:text="${userName != null and !#strings.isEmpty(userName)
+                        ? #strings.substring(userName, 0, 1)
+                        : 'R'}">R</span>
+
+        <span class="sidebar-user-copy">
+            <strong th:text="${userName}">Resident</strong>
+            <small th:text="${apartment != null
+                             ? 'Apt ' + apartment.unitNumber + ' · Resident'
+                             : 'Resident account'}">
+                Apt A101 · Resident
+            </small>
+        </span>
+    </div>
+
+    <a class="sidebar-signout" th:href="@{/logout}">
+        <span>⇥</span> Sign Out
+    </a>
+
+    <section class="resident-assistant-widget"
+             id="residentAssistantWidget"
+             th:attr="data-endpoint=@{/resident/assistant/ask}"
+             role="dialog"
+             aria-modal="false"
+             aria-labelledby="residentAssistantTitle"
+             hidden>
+        <header class="resident-assistant-header">
+            <div>
+                <h2 id="residentAssistantTitle">☾ Blue Moon Assistant</h2>
+                <span>● Offline · Ready to help</span>
+            </div>
+            <button type="button"
+                    class="resident-assistant-close"
+                    id="closeResidentAssistant"
+                    aria-label="Close assistant">
+                ×
+            </button>
+        </header>
+
+        <div class="resident-assistant-messages"
+             id="residentAssistantMessages"
+             role="log"
+             aria-live="polite">
+            <div class="resident-assistant-message bot">
+                Hi, <span th:text="${userName}">Resident</span>! Ask me about your rent,
+                lease, payments, maintenance, or community updates.
+            </div>
+        </div>
+
+        <div class="resident-assistant-suggestions"
+             aria-label="Suggested questions">
+            <button type="button" data-prompt="What is my monthly rent?">Monthly rent</button>
+            <button type="button" data-prompt="When does my lease end?">Lease end</button>
+            <button type="button" data-prompt="Show my latest payment">Latest payment</button>
+            <button type="button" data-prompt="What's my maintenance status?">Maintenance</button>
+        </div>
+
+        <form class="resident-assistant-form" id="residentAssistantForm">
+            <label class="visually-hidden" for="residentAssistantInput">
+                Ask Blue Moon Assistant
+            </label>
+            <input id="residentAssistantInput"
+                   type="text"
+                   maxlength="500"
+                   placeholder="Ask a question..."
+                   autocomplete="off"
+                   required>
+            <button id="residentAssistantSend" type="submit">Send</button>
+        </form>
+    </section>
+
+    <script>
+        (() => {
+            const widget = document.getElementById("residentAssistantWidget");
+            const openButton = document.getElementById("openResidentAssistant");
+            const closeButton = document.getElementById("closeResidentAssistant");
+            const form = document.getElementById("residentAssistantForm");
+            const input = document.getElementById("residentAssistantInput");
+            const sendButton = document.getElementById("residentAssistantSend");
+            const messages = document.getElementById("residentAssistantMessages");
+
+            if (!widget || !openButton || !closeButton || !form || !input || !sendButton || !messages) {
+                return;
+            }
+
+            function openWidget() {
+                widget.hidden = false;
+                openButton.setAttribute("aria-expanded", "true");
+                input.focus();
+            }
+
+            function closeWidget() {
+                widget.hidden = true;
+                openButton.setAttribute("aria-expanded", "false");
+                openButton.focus();
+            }
+
+            function addMessage(text, type) {
+                const message = document.createElement("div");
+                message.className = `resident-assistant-message ${type}`;
+                message.textContent = text;
+                messages.appendChild(message);
+                messages.scrollTop = messages.scrollHeight;
+                return message;
+            }
+
+            async function askAssistant(question) {
+                const message = question.trim();
+
+                if (!message || sendButton.disabled) {
+                    return;
+                }
+
+                addMessage(message, "user");
+                input.value = "";
+                input.disabled = true;
+                sendButton.disabled = true;
+                sendButton.textContent = "…";
+
+                const pendingMessage = addMessage("Checking your account…", "bot");
+
+                try {
+                    const response = await fetch(widget.dataset.endpoint, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ message })
+                    });
+
+                    const data = await response.json();
+                    pendingMessage.remove();
+
+                    addMessage(
+                        response.ok
+                            ? data.reply
+                            : (data.reply || "I couldn’t process that. Please try again."),
+                        response.ok ? "bot" : "error"
+                    );
+                } catch (error) {
+                    pendingMessage.remove();
+                    addMessage(
+                        "I couldn’t reach the assistant. Please try again.",
+                        "error"
+                    );
+                } finally {
+                    input.disabled = false;
+                    sendButton.disabled = false;
+                    sendButton.textContent = "Send";
+
+                    if (!widget.hidden) {
+                        input.focus();
+                    }
+                }
+            }
+
+            openButton.addEventListener("click", openWidget);
+            closeButton.addEventListener("click", closeWidget);
+
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                askAssistant(input.value);
+            });
+
+            widget.querySelectorAll("[data-prompt]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    askAssistant(button.dataset.prompt);
+                });
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && !widget.hidden) {
+                    closeWidget();
+                }
+            });
+        })();
+    </script>
+</aside>
+</body>
+</html>

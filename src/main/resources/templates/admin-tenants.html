@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tenant Management | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+</head>
+
+<body class="admin-app">
+    <div class="admin-layout">
+
+        <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="admin-breadcrumb">
+                    <a th:href="@{/admin}">Blue Moon Apartments</a>
+                    <span>›</span>
+                    <strong>Tenant Management</strong>
+                </div>
+                <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="admin-content">
+
+                <div class="admin-alert success" th:if="${successMessage != null}" th:text="${successMessage}"
+                    role="status">
+                </div>
+
+                <div class="admin-alert error" th:if="${errorMessage != null}" th:text="${errorMessage}" role="alert">
+                </div>
+
+                <section class="tenant-page-heading">
+                    <div>
+                        <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
+                        <h1>Tenant Management</h1>
+                        <p>Manage resident information, lease details, and apartment assignments.</p>
+                    </div>
+                </section>
+
+                <section class="tenant-workflow">
+                    <label for="tenantWorkflow">Select Tenant Workflow</label>
+                    <select id="tenantWorkflow" name="tenantWorkflow" th:data-directory-url="@{/admin/tenants}"
+                        th:data-add-url="@{/admin/tenants/add}" th:data-move-out-url="@{/admin/tenants/move-out}"
+                        th:data-archive-url="@{/admin/tenants/archive}" th:data-renewal-url="@{/admin/tenants/renewal}"
+                        th:data-transfer-url="@{/admin/tenants/transfer}"
+                        th:data-inspection-url="@{/admin/tenants/inspection}"
+                        th:data-settlement-url="@{/admin/tenants/deposit-settlement}"
+                        th:data-history-url="@{/admin/tenants/history}">
+
+                        <option value="directory" selected>Resident Directory</option>
+                        <option value="add">Add Resident</option>
+                        <option value="edit">Edit Resident / Assignment</option>
+                        <option value="lease">Lease &amp; Move-Out</option>
+                        <option value="archive">Remove / Archive Tenant</option>
+                        <option value="renewal">Lease Renewal</option>
+                        <option value="transfer">Apartment Transfer</option>
+                        <option value="inspection">Move-Out Inspection</option>
+                        <option value="deposit-settlement">Security Deposit Settlement</option>
+                        <option value="tenant-history">Tenant History</option>
+                    </select>
+
+                    <small class="tenant-workflow-help">
+                        Choose a workflow, or edit a resident from the directory below.
+                    </small>
+                </section>
+
+                <section class="tenant-stat-grid">
+                    <article class="tenant-stat-card">
+                        <span>Resident Accounts</span>
+                        <strong th:text="${residentAccounts}">0</strong>
+                        <small>All resident accounts</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-green">
+                        <span>Active Residents</span>
+                        <strong th:text="${activeResidents}">0</strong>
+                        <small>Accounts currently active</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-blue">
+                        <span>Residents with Active Lease</span>
+                        <strong th:text="${residentsWithActiveLease}">0</strong>
+                        <small>Current lease records</small>
+                    </article>
+                </section>
+
+                <section class="admin-panel tenant-directory-panel" id="residents">
+                    <div class="admin-panel-heading tenant-directory-heading">
+                        <div>
+                            <h2>Resident Directory</h2>
+                            <p>Search and filter resident accounts and apartment assignments.</p>
+                        </div>
+                    </div>
+
+                    <div class="tenant-filter-grid">
+                        <div class="tenant-field tenant-search-field">
+                            <label for="residentSearch">Search residents</label>
+                            <input id="residentSearch" type="search" placeholder="Name, email, phone, or unit">
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="accountStatus">Account status</label>
+                            <select id="accountStatus">
+                                <option value="all">All statuses</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="apartmentFilter">Apartment</label>
+                            <select id="apartmentFilter">
+                                <option value="all">All apartments</option>
+                                <option th:each="apartment : ${apartments}" th:value="${apartment.unitNumber}"
+                                    th:text="|Unit ${apartment.unitNumber}|">
+                                    Unit A101
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="tenant-results-caption">
+                        <span id="residentCount" th:text="|Showing ${#lists.size(residents)} resident accounts|">
+                            Showing 0 resident accounts
+                        </span>
+                    </div>
+
+                    <div class="admin-table-wrap">
+                        <table class="admin-table tenant-table">
+                            <thead>
+                                <tr>
+                                    <th>Resident</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Apartment</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="residentTableBody">
+                                <tr class="tenant-row" th:each="resident : ${residents}" th:attr="data-status=${resident.active ? 'active' : 'inactive'},
+                                             data-apartment=${resident.unitNumber != null
+                                                 ? resident.unitNumber : ''}">
+                                    <td>
+                                        <strong th:text="|${resident.firstName} ${resident.lastName}|">
+                                            Resident Name
+                                        </strong>
+                                    </td>
+
+                                    <td th:text="${resident.email}">
+                                        resident@example.com
+                                    </td>
+
+                                    <td th:text="${resident.phone != null
+                                        ? resident.phone : '—'}">
+                                        —
+                                    </td>
+
+                                    <td th:text="${resident.unitNumber != null
+                                        ? resident.unitNumber : 'Not assigned'}">
+                                        Not assigned
+                                    </td>
+
+                                    <td>
+                                        <span class="account-status" th:classappend="${resident.active
+                                                  ? ' account-active'
+                                                  : ' account-inactive'}"
+                                            th:text="${resident.active ? 'Active' : 'Inactive'}">
+                                            Active
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a class="tenant-edit-link" th:href="@{/admin/tenants/{residentId}/edit(
+                                               residentId=${resident.id})}">
+                                            Edit
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr id="noResidentResults" style="display: none;">
+                                    <td colspan="6">
+                                        <p class="admin-empty">
+                                            No residents match your search and filters.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="admin-empty" th:if="${residents == null or #lists.isEmpty(residents)}">
+                        No resident accounts were found.
+                    </p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const workflow = document.getElementById("tenantWorkflow");
+            const searchInput = document.getElementById("residentSearch");
+            const statusFilter = document.getElementById("accountStatus");
+            const apartmentFilter = document.getElementById("apartmentFilter");
+            const countLabel = document.getElementById("residentCount");
+            const emptyRow = document.getElementById("noResidentResults");
+            const directory = document.getElementById("residents");
+            const rows = [...document.querySelectorAll(".tenant-row")];
+
+            if (workflow) {
+                workflow.addEventListener("change", () => {
+                    const destinations = {
+                        directory: workflow.dataset.directoryUrl,
+                        add: workflow.dataset.addUrl,
+                        lease: workflow.dataset.moveOutUrl,
+                        archive: workflow.dataset.archiveUrl,
+                        renewal: workflow.dataset.renewalUrl,
+                        transfer: workflow.dataset.transferUrl,
+                        inspection: workflow.dataset.inspectionUrl,
+                        "tenant-history": workflow.dataset.historyUrl
+
+                    };
+
+                    if (workflow.value === "deposit-settlement") {
+                        window.location.href = workflow.dataset.settlementUrl;
+                        return;
+                    }
+                    if (workflow.value === "edit") {
+                        if (directory) {
+                            directory.scrollIntoView({ behavior: "smooth" });
+                        }
+
+                        if (searchInput) {
+                            searchInput.focus({ preventScroll: true });
+                        }
+
+                        workflow.value = "directory";
+                        return;
+                    }
+
+                    const destination = destinations[workflow.value];
+
+                    if (destination) {
+                        window.location.href = destination;
+                    }
+                });
+            }
+
+            function filterResidents() {
+                if (!searchInput || !statusFilter || !apartmentFilter) {
+                    return;
+                }
+
+                const search = searchInput.value.trim().toLowerCase();
+                const selectedStatus = statusFilter.value;
+                const selectedApartment = apartmentFilter.value;
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const rowText = row.textContent.toLowerCase();
+                    const rowStatus = row.dataset.status;
+                    const rowApartment = row.dataset.apartment;
+
+                    const matchesSearch = !search || rowText.includes(search);
+                    const matchesStatus =
+                        selectedStatus === "all" || rowStatus === selectedStatus;
+                    const matchesApartment =
+                        selectedApartment === "all"
+                        || rowApartment === selectedApartment;
+
+                    const visible =
+                        matchesSearch && matchesStatus && matchesApartment;
+
+                    row.style.display = visible ? "" : "none";
+
+                    if (visible) {
+                        visibleCount++;
+                    }
+                });
+
+                if (countLabel) {
+                    countLabel.textContent =
+                        `Showing ${visibleCount} resident account${visibleCount === 1 ? "" : "s"}`;
+                }
+
+                if (emptyRow) {
+                    emptyRow.style.display =
+                        rows.length > 0 && visibleCount === 0 ? "" : "none";
+                }
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener("input", filterResidents);
+            }
+
+            if (statusFilter) {
+                statusFilter.addEventListener("change", filterResidents);
+            }
+
+            if (apartmentFilter) {
+                apartmentFilter.addEventListener("change", filterResidents);
+            }
+        })();
+    </script>
+</body>
+
+</html>

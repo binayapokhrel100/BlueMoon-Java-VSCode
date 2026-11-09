@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Move-Out Inspection | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-move-out-inspection.css}">
+</head>
+
+<body class="admin-app">
+    <div class="admin-layout">
+
+        <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="admin-breadcrumb">
+                    <a th:href="@{/admin}">Blue Moon Apartments</a>
+                    <span>›</span>
+                    <a th:href="@{/admin/tenants}">Tenant Management</a>
+                    <span>›</span>
+                    <strong>Move-Out Inspection</strong>
+                </div>
+
+                <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+            </header>
+
+            <div class="admin-content inspection-page">
+
+                <div class="admin-alert success"
+                     th:if="${successMessage != null}"
+                     th:text="${successMessage}"
+                     role="status">
+                </div>
+
+                <div class="admin-alert error"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}"
+                     role="alert">
+                </div>
+
+                <section class="tenant-page-heading">
+                    <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
+                    <h1>Tenant Management</h1>
+                    <p>Manage resident information, lease details, and apartment assignments.</p>
+                </section>
+
+                <section class="tenant-workflow">
+                    <label for="tenantWorkflow">Select Tenant Workflow</label>
+                    <select id="tenantWorkflow"
+                            name="tenantWorkflow"
+                            th:data-directory-url="@{/admin/tenants}"
+                            th:data-inspection-url="@{/admin/tenants/inspection}">
+                        <option value="directory">Resident Directory</option>
+                        <option value="inspection" selected>Move-Out Inspection</option>
+                    </select>
+                </section>
+
+                <section class="tenant-stat-grid"
+                         aria-label="Tenant account summary">
+                    <article class="tenant-stat-card">
+                        <span>Resident Accounts</span>
+                        <strong th:text="${residentAccounts}">0</strong>
+                        <small>All resident accounts</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-green">
+                        <span>Active Residents</span>
+                        <strong th:text="${activeResidents}">0</strong>
+                        <small>Accounts currently active</small>
+                    </article>
+
+                    <article class="tenant-stat-card tenant-stat-blue">
+                        <span>Residents with Active Lease</span>
+                        <strong th:text="${residentsWithActiveLease}">0</strong>
+                        <small>Current active leases</small>
+                    </article>
+                </section>
+
+                <section class="inspection-page-heading">
+                    <p class="admin-eyebrow">UNIT READINESS</p>
+                    <h2>Move-Out Inspection</h2>
+                    <p>
+                        Inspect apartments after move-out or transfer and approve them
+                        for future occupancy.
+                    </p>
+                </section>
+
+                <div class="inspection-info-banner" role="note">
+                    Apartments awaiting inspection, awaiting approval, or on hold cannot
+                    be assigned to a new resident. Approval clears an apartment for assignment.
+                </div>
+
+                <section class="inspection-status-grid"
+                         aria-label="Inspection status summary">
+                    <article class="inspection-status-card">
+                        <span class="inspection-status-icon" aria-hidden="true">⌂</span>
+                        <div>
+                            <small>Awaiting Inspection</small>
+                            <strong th:text="${awaitingInspection}">0</strong>
+                        </div>
+                    </article>
+
+                    <article class="inspection-status-card approval-status-card">
+                        <span class="inspection-status-icon" aria-hidden="true">✓</span>
+                        <div>
+                            <small>Awaiting Approval</small>
+                            <strong th:text="${awaitingApproval}">0</strong>
+                        </div>
+                    </article>
+
+                    <article class="inspection-status-card hold-status-card">
+                        <span class="inspection-status-icon" aria-hidden="true">!</span>
+                        <div>
+                            <small>Total On Hold</small>
+                            <strong th:text="${totalOnHold}">0</strong>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="inspection-queue-panel admin-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <h2>Inspection Queue</h2>
+                            <p>
+                                Review apartment conditions and move each inspection
+                                through approval.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="inspection-empty-state"
+                         th:if="${inspectionQueue == null or #lists.isEmpty(inspectionQueue)}">
+                        <span class="inspection-empty-icon" aria-hidden="true">✓</span>
+                        <strong>No apartments are waiting for inspection or approval.</strong>
+                        <p>
+                            New inspection records appear here after a move-out or
+                            apartment transfer.
+                        </p>
+                    </div>
+
+                    <div class="inspection-list"
+                         th:if="${inspectionQueue != null and !#lists.isEmpty(inspectionQueue)}">
+                        <article class="inspection-record"
+                                 th:each="inspection : ${inspectionQueue}"
+                                 th:classappend="| inspection-${#strings.toLowerCase(inspection.status)}|">
+
+                            <div class="inspection-record-header">
+                                <div>
+                                    <span class="inspection-unit-label">APARTMENT</span>
+                                    <h3 th:text="|Unit ${inspection.unitNumber}|">Unit A101</h3>
+                                </div>
+
+                                <span class="inspection-status-badge"
+                                      th:classappend="| status-${#strings.toLowerCase(inspection.status)}|"
+                                      th:text="${#strings.replace(inspection.status, '_', ' ')}">
+                                    Awaiting inspection
+                                </span>
+                            </div>
+
+                            <div class="inspection-record-meta">
+                                <div>
+                                    <span>Resident</span>
+                                    <strong th:text="${inspection.residentName != null
+                                            ? inspection.residentName
+                                            : 'Former resident'}">
+                                        Former resident
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Reason</span>
+                                    <strong th:text="${#strings.replace(inspection.triggerType, '_', ' ')}">
+                                        Move out
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Created</span>
+                                    <strong th:text="${#temporals.format(
+                                            inspection.createdAt,
+                                            'MMM d, yyyy h:mm a')}">
+                                        Nov 7, 2026 10:00 AM
+                                    </strong>
+                                </div>
+
+                                <div th:if="${inspection.inspectedAt != null}">
+                                    <span>Inspected</span>
+                                    <strong th:text="${#temporals.format(
+                                            inspection.inspectedAt,
+                                            'MMM d, yyyy h:mm a')}">
+                                        Nov 7, 2026 10:00 AM
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="inspection-note"
+                                 th:if="${inspection.inspectionNotes != null
+                                         and !#strings.isEmpty(inspection.inspectionNotes)}">
+                                <span>Inspection findings</span>
+                                <p th:text="${inspection.inspectionNotes}">Inspection notes</p>
+                            </div>
+
+                            <div class="inspection-note hold-note"
+                                 th:if="${inspection.resolutionNotes != null
+                                         and !#strings.isEmpty(inspection.resolutionNotes)}">
+                                <span>Resolution or hold notes</span>
+                                <p th:text="${inspection.resolutionNotes}">Resolution notes</p>
+                            </div>
+
+                            <div class="inspection-actions"
+                                 th:if="${inspection.status == 'awaiting_inspection'}">
+                                <form class="inspection-action-form"
+                                      th:action="@{/admin/tenants/inspection/{id}/submit(
+                                          id=${inspection.id})}"
+                                      method="post">
+                                    <label th:for="|inspectionNotes-${inspection.id}|">
+                                        Inspection findings
+                                    </label>
+                                    <textarea th:id="|inspectionNotes-${inspection.id}|"
+                                              name="inspectionNotes"
+                                              rows="3"
+                                              maxlength="2000"
+                                              required
+                                              placeholder="Describe the apartment’s condition, cleaning needs, and repairs found."></textarea>
+                                    <button class="button primary" type="submit">
+                                        Submit Inspection for Approval
+                                    </button>
+                                </form>
+
+                                <form class="inspection-hold-form"
+                                      th:action="@{/admin/tenants/inspection/{id}/hold(
+                                          id=${inspection.id})}"
+                                      method="post">
+                                    <label th:for="|holdReason-${inspection.id}|">
+                                        Put inspection on hold
+                                    </label>
+                                    <input th:id="|holdReason-${inspection.id}|"
+                                           name="reason"
+                                           type="text"
+                                           maxlength="2000"
+                                           required
+                                           placeholder="Reason for hold">
+                                    <button class="inspection-secondary-button" type="submit">
+                                        Place On Hold
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="inspection-actions"
+                                 th:if="${inspection.status == 'awaiting_approval'}">
+                                <form class="inspection-action-form"
+                                      th:action="@{/admin/tenants/inspection/{id}/approve(
+                                          id=${inspection.id})}"
+                                      method="post">
+                                    <label th:for="|resolutionNotes-${inspection.id}|">
+                                        Approval or resolution notes
+                                    </label>
+                                    <textarea th:id="|resolutionNotes-${inspection.id}|"
+                                              name="resolutionNotes"
+                                              rows="3"
+                                              maxlength="2000"
+                                              required
+                                              placeholder="Confirm the apartment is ready for occupancy or note completed repairs."></textarea>
+                                    <button class="button primary" type="submit">
+                                        Approve Apartment
+                                    </button>
+                                </form>
+
+                                <form class="inspection-hold-form"
+                                      th:action="@{/admin/tenants/inspection/{id}/hold(
+                                          id=${inspection.id})}"
+                                      method="post">
+                                    <label th:for="|approvalHoldReason-${inspection.id}|">
+                                        Put inspection on hold
+                                    </label>
+                                    <input th:id="|approvalHoldReason-${inspection.id}|"
+                                           name="reason"
+                                           type="text"
+                                           maxlength="2000"
+                                           required
+                                           placeholder="Reason for hold">
+                                    <button class="inspection-secondary-button" type="submit">
+                                        Place On Hold
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="inspection-hold-message"
+                                 th:if="${inspection.status == 'on_hold'}">
+                                This apartment remains unavailable while the inspection is on hold.
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="inspection-history-heading">
+                    <div>
+                        <p class="admin-eyebrow">RECORDS</p>
+                        <h2>Inspection History</h2>
+                        <p>Approved inspection records remain available for reference.</p>
+                    </div>
+                </section>
+
+                <section class="inspection-history-panel admin-panel">
+                    <div class="inspection-empty-state"
+                         th:if="${approvedInspections == null
+                                 or #lists.isEmpty(approvedInspections)}">
+                        <span class="inspection-empty-icon" aria-hidden="true">⌂</span>
+                        <strong>No inspections have been approved yet.</strong>
+                        <p>Approved apartments will appear here.</p>
+                    </div>
+
+                    <div class="table-scroll"
+                         th:if="${approvedInspections != null
+                                 and !#lists.isEmpty(approvedInspections)}">
+                        <table class="inspection-history-table">
+                            <thead>
+                                <tr>
+                                    <th>Apartment</th>
+                                    <th>Resident</th>
+                                    <th>Trigger</th>
+                                    <th>Approved</th>
+                                    <th>Inspection findings</th>
+                                    <th>Resolution notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="inspection : ${approvedInspections}">
+                                    <td>
+                                        <strong th:text="|Unit ${inspection.unitNumber}|">
+                                            Unit A101
+                                        </strong>
+                                    </td>
+                                    <td th:text="${inspection.residentName != null
+                                            ? inspection.residentName
+                                            : 'Former resident'}">
+                                        Former resident
+                                    </td>
+                                    <td th:text="${#strings.replace(inspection.triggerType, '_', ' ')}">
+                                        Move out
+                                    </td>
+                                    <td th:text="${inspection.approvedAt != null
+                                            ? #temporals.format(
+                                                inspection.approvedAt,
+                                                'MMM d, yyyy h:mm a')
+                                            : '—'}">
+                                        Nov 7, 2026
+                                    </td>
+                                    <td th:text="${inspection.inspectionNotes != null
+                                            ? inspection.inspectionNotes
+                                            : '—'}">
+                                        Inspection findings
+                                    </td>
+                                    <td th:text="${inspection.resolutionNotes != null
+                                            ? inspection.resolutionNotes
+                                            : '—'}">
+                                        Resolution notes
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const workflow = document.getElementById("tenantWorkflow");
+
+            if (!workflow) {
+                return;
+            }
+
+            workflow.addEventListener("change", () => {
+                if (workflow.value === "directory") {
+                    window.location.href = workflow.dataset.directoryUrl;
+                } else if (workflow.value === "inspection") {
+                    window.location.href = workflow.dataset.inspectionUrl;
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

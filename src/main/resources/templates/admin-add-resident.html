@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Resident | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+</head>
+<body class="admin-app">
+<div class="admin-layout">
+
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('tenants')}"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span>›</span>
+                <a th:href="@{/admin/tenants}">Tenant Management</a>
+                <span>›</span>
+                <strong>Add Resident</strong>
+            </div>
+            <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="admin-content add-resident-page">
+            <section class="tenant-page-heading">
+                <div>
+                    <p class="admin-eyebrow">TENANT MANAGEMENT</p>
+                    <h1>Add a New Resident</h1>
+                    <p>Create a resident account and set up the resident’s active lease.</p>
+                </div>
+            </section>
+
+            <div class="admin-alert error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}"
+                 role="alert"></div>
+
+            <section class="admin-panel add-resident-card">
+                <div class="add-resident-intro">
+                    <span class="panel-icon">＋</span>
+                    <div>
+                        <h2>Resident and Lease Information</h2>
+                        <p>Required fields are marked with an asterisk.</p>
+                    </div>
+                </div>
+
+                <form class="add-resident-form"
+                      th:action="@{/admin/residents}"
+                      method="post">
+
+                    <h3>Resident details</h3>
+
+                    <div class="add-resident-grid">
+                        <div class="tenant-field">
+                            <label for="firstName">First name *</label>
+                            <input id="firstName" name="firstName"
+                                   type="text" autocomplete="given-name" required>
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="lastName">Last name *</label>
+                            <input id="lastName" name="lastName"
+                                   type="text" autocomplete="family-name" required>
+                        </div>
+
+                        <div class="tenant-field add-resident-full">
+                            <label for="email">Email address *</label>
+                            <input id="email" name="email"
+                                   type="email" autocomplete="email" required>
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="phone">Phone</label>
+                            <input id="phone" name="phone"
+                                   type="tel" autocomplete="tel">
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="password">Temporary password *</label>
+                            <input id="password" name="password"
+                                   type="password" minlength="8" maxlength="64"
+                                   autocomplete="new-password" required>
+                            <small>Use at least 8 characters.</small>
+                        </div>
+
+                        <div class="tenant-field add-resident-full">
+                            <label for="apartmentId">Available apartment *</label>
+                            <select id="apartmentId" name="apartmentId" required>
+                                <option value="">Choose an available apartment</option>
+                                <option th:each="apartment : ${apartments}"
+                                        th:value="${apartment.id}"
+                                        th:attr="data-rent=${apartment.monthlyRent}"
+                                        th:text="|Unit ${apartment.unitNumber}|">
+                                    Unit A101
+                                </option>
+                            </select>
+                            <small th:if="${apartments == null or #lists.isEmpty(apartments)}">
+                                There are no available apartments right now.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="add-resident-divider"></div>
+
+                    <h3>Active lease details</h3>
+                    <p class="add-resident-section-copy">
+                        The lease dates must include today. Monthly rent is copied from the selected apartment.
+                    </p>
+
+                    <div class="add-resident-grid">
+                        <div class="tenant-field">
+                            <label for="leaseStartDate">Lease start date *</label>
+                            <input id="leaseStartDate" name="leaseStartDate"
+                                   type="date" required
+                                   th:value="${defaultLeaseStart}">
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="leaseEndDate">Lease end date *</label>
+                            <input id="leaseEndDate" name="leaseEndDate"
+                                   type="date" required
+                                   th:value="${defaultLeaseEnd}">
+                        </div>
+
+                        <div class="tenant-field">
+                            <label for="securityDeposit">Security deposit</label>
+                            <div class="currency-input">
+                                <span>$</span>
+                                <input id="securityDeposit" name="securityDeposit"
+                                       type="number" min="0" step="0.01" value="0.00">
+                            </div>
+                            <small>Enter 0 if no deposit is collected.</small>
+                        </div>
+
+                        <div class="lease-rent-note">
+                            <strong>Monthly rent</strong>
+                            <span id="monthlyRentDisplay">
+                                Select an apartment to view its rent.
+                            </span>
+                        </div>
+                    </div>
+
+                    <details class="add-resident-optional">
+                        <summary>Optional profile and pet details</summary>
+
+                        <div class="add-resident-grid optional-fields">
+                            <div class="tenant-field">
+                                <label for="secondaryEmail">Alternate email</label>
+                                <input id="secondaryEmail" name="secondaryEmail" type="email">
+                            </div>
+
+                            <div class="tenant-field">
+                                <label for="secondaryPhone">Alternate phone</label>
+                                <input id="secondaryPhone" name="secondaryPhone" type="tel">
+                            </div>
+
+                            <div class="tenant-field">
+                                <label for="emergencyContactName">Emergency contact name</label>
+                                <input id="emergencyContactName"
+                                       name="emergencyContactName" type="text">
+                            </div>
+
+                            <div class="tenant-field">
+                                <label for="emergencyContactPhone">Emergency contact phone</label>
+                                <input id="emergencyContactPhone"
+                                       name="emergencyContactPhone" type="tel">
+                            </div>
+
+                            <div class="tenant-field">
+                                <label for="preferredContactMethod">
+                                    Preferred contact method
+                                </label>
+                                <select id="preferredContactMethod"
+                                        name="preferredContactMethod">
+                                    <option value="Email">Email</option>
+                                    <option value="Phone">Phone</option>
+                                    <option value="Text">Text</option>
+                                </select>
+                            </div>
+
+                            <div class="tenant-field">
+                                <label for="petName">Pet name</label>
+                                <input id="petName" name="petName" type="text">
+                            </div>
+
+                            <div class="tenant-field">
+                                <label for="animalType">Animal type</label>
+                                <input id="animalType" name="animalType"
+                                       type="text" placeholder="Dog, cat, etc.">
+                            </div>
+
+                            <div class="tenant-field">
+                                <label for="breed">Breed</label>
+                                <input id="breed" name="breed" type="text">
+                            </div>
+
+                            <div class="tenant-field">
+                                <label for="weightLbs">Pet weight in pounds</label>
+                                <input id="weightLbs" name="weightLbs"
+                                       type="number" min="0" step="0.1">
+                            </div>
+                        </div>
+                    </details>
+
+                    <div class="add-resident-actions">
+                        <a class="admin-small-button" th:href="@{/admin/tenants}">
+                            Cancel
+                        </a>
+                        <button class="admin-primary-button" type="submit"
+                                th:disabled="${apartments == null or #lists.isEmpty(apartments)}">
+                            Create Resident and Lease
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    (() => {
+        const apartmentSelect = document.getElementById("apartmentId");
+        const rentDisplay = document.getElementById("monthlyRentDisplay");
+
+        function updateRent() {
+            const selectedOption =
+                apartmentSelect.options[apartmentSelect.selectedIndex];
+            const rent = selectedOption?.dataset.rent;
+
+            rentDisplay.textContent = rent
+                ? `$${Number(rent).toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                })} per month`
+                : "Select an apartment to view its rent.";
+        }
+
+        apartmentSelect.addEventListener("change", updateRent);
+        updateRent();
+    })();
+</script>
+</body>
+</html>

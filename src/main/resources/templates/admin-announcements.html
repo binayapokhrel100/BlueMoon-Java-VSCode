@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Announcement Management | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/admin-announcements.css}">
+</head>
+<body>
+<div class="announcements-layout">
+
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar('announcements')}"></aside>
+
+    <main class="announcements-main">
+        <header class="announcements-topbar">
+            <div class="announcements-breadcrumbs">
+                <a th:href="@{/admin}">Blue Moon Apartments</a>
+                <span aria-hidden="true">›</span>
+                <strong>Announcement Management</strong>
+            </div>
+            <a class="announcements-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="announcements-content">
+            <section class="announcements-heading">
+                <p class="announcements-eyebrow">RESIDENT COMMUNICATION</p>
+                <h1>Announcement Management</h1>
+                <p>Create, edit, publish, or unpublish property announcements.</p>
+            </section>
+
+            <section class="announcements-stats" aria-label="Announcement summary">
+                <article class="announcement-stat-card">
+                    <span>All Announcements</span>
+                    <strong th:text="${summary.allAnnouncements()}">0</strong>
+                    <small>Announcements in the system</small>
+                </article>
+
+                <article class="announcement-stat-card stat-green">
+                    <span>Published Now</span>
+                    <strong th:text="${summary.publishedNow()}">0</strong>
+                    <small>Currently visible to residents</small>
+                </article>
+
+                <article class="announcement-stat-card stat-violet">
+                    <span>Drafts</span>
+                    <strong th:text="${summary.drafts()}">0</strong>
+                    <small>Saved and not published</small>
+                </article>
+            </section>
+
+            <nav class="announcements-tabs" aria-label="Announcement workflows">
+                <a th:href="@{/admin/announcements(tab='directory')}"
+                   th:classappend="${tab == 'directory' ? ' active' : ''}">
+                    Announcement Directory
+                </a>
+                <a th:href="@{/admin/announcements(tab='create')}"
+                   th:classappend="${tab == 'create' ? ' active' : ''}">
+                    Create Announcement
+                </a>
+                <a th:href="@{/admin/announcements(tab='edit', announcementId=${selectedAnnouncement != null ? selectedAnnouncement.id() : null})}"
+                   th:classappend="${tab == 'edit' ? ' active' : ''}">
+                    Edit / Publish
+                </a>
+            </nav>
+
+            <div class="announcement-alert alert-success"
+                 th:if="${successMessage != null}"
+                 th:text="${successMessage}">
+                Announcement saved.
+            </div>
+
+            <div class="announcement-alert alert-error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}">
+                Please correct the form and try again.
+            </div>
+
+            <section th:if="${tab == 'directory'}" class="announcement-panel">
+                <div class="announcement-panel-heading">
+                    <div>
+                        <p class="announcements-eyebrow">PROPERTY UPDATES</p>
+                        <h2>Announcement Directory</h2>
+                        <p>Search announcements and check their resident visibility.</p>
+                    </div>
+                </div>
+
+                <form class="announcement-filters"
+                      method="get"
+                      th:action="@{/admin/announcements}">
+                    <input type="hidden" name="tab" value="directory">
+
+                    <label class="announcement-field announcement-search">
+                        <span>Search announcements</span>
+                        <input type="search"
+                               name="search"
+                               th:value="${search}"
+                               placeholder="Title, category, or message">
+                    </label>
+
+                    <label class="announcement-field">
+                        <span>Visibility</span>
+                        <select name="visibility">
+                            <option value="all" th:selected="${visibility == 'all'}">
+                                All announcements
+                            </option>
+                            <option value="published" th:selected="${visibility == 'published'}">
+                                Published
+                            </option>
+                            <option value="drafts" th:selected="${visibility == 'drafts'}">
+                                Drafts
+                            </option>
+                        </select>
+                    </label>
+
+                    <div class="announcement-filter-actions">
+                        <button class="announcement-button button-primary" type="submit">
+                            Apply filters
+                        </button>
+                        <a class="announcement-button button-secondary"
+                           th:href="@{/admin/announcements}">
+                            Clear
+                        </a>
+                    </div>
+                </form>
+
+                <div class="announcement-results">
+                    Showing
+                    <strong th:text="${#lists.size(announcements)}">0</strong>
+                    of up to 500 recent announcements
+                </div>
+
+                <div class="announcement-table-wrap">
+                    <table class="announcement-table">
+                        <thead>
+                        <tr>
+                            <th>Announcement</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Visibility</th>
+                            <th>Published (UTC)</th>
+                            <th>Expires (UTC)</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="announcement : ${announcements}">
+                            <td>
+                                <strong class="announcement-title"
+                                        th:text="${announcement.title()}">
+                                    Announcement title
+                                </strong>
+                                <span class="announcement-message-preview"
+                                      th:text="${announcement.message()}">
+                                    Announcement message
+                                </span>
+                            </td>
+                            <td th:text="${announcement.category()}">General</td>
+                            <td>
+                                <span class="announcement-priority"
+                                      th:classappend="${' priority-' + #strings.toLowerCase(announcement.priority())}"
+                                      th:text="${announcement.priority()}">
+                                    Normal
+                                </span>
+                            </td>
+                            <td>
+                                <span class="announcement-visibility"
+                                      th:classappend="${announcement.published() ? ' visibility-published' : ' visibility-draft'}"
+                                      th:text="${announcement.published() ? 'Published' : 'Draft'}">
+                                    Published
+                                </span>
+                            </td>
+                            <td th:text="${announcement.published()
+                                    ? #temporals.format(announcement.publishedAt(), 'MMM d, yyyy')
+                                    : '—'}">
+                                Nov 7, 2026
+                            </td>
+                            <td th:text="${announcement.expiresAt() != null
+                                    ? #temporals.format(announcement.expiresAt().minusDays(1), 'MMM d, yyyy')
+                                    : 'Never'}">
+                                Never
+                            </td>
+                            <td>
+                                <a class="announcement-action"
+                                   th:href="@{/admin/announcements(tab='edit', announcementId=${announcement.id()})}">
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(announcements)}">
+                            <td colspan="7" class="announcement-empty">
+                                <strong>No announcements found</strong>
+                                <span>Try another search or visibility filter, or create an announcement.</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section th:if="${tab == 'create'}" class="announcement-panel">
+                <div class="announcement-panel-heading">
+                    <div>
+                        <p class="announcements-eyebrow">NEW PROPERTY UPDATE</p>
+                        <h2>Create Announcement</h2>
+                        <p>
+                            Leave “Publish immediately” unchecked to save this announcement as a draft.
+                        </p>
+                    </div>
+                </div>
+
+                <form class="announcement-form"
+                      method="post"
+                      th:action="@{/admin/announcements/save}"
+                      th:object="${announcementForm}">
+                    <div class="announcement-form-grid">
+                        <label class="announcement-field field-full">
+                            <span>Title <b>*</b></span>
+                            <input type="text"
+                                   th:field="*{title}"
+                                   maxlength="255"
+                                   required
+                                   placeholder="Write a clear announcement title">
+                        </label>
+
+                        <label class="announcement-field field-full">
+                            <span>Message <b>*</b></span>
+                            <textarea th:field="*{message}"
+                                      rows="6"
+                                      required
+                                      placeholder="Write the information residents need to know"></textarea>
+                        </label>
+
+                        <label class="announcement-field">
+                            <span>Category <b>*</b></span>
+                            <input type="text"
+                                   th:field="*{category}"
+                                   maxlength="100"
+                                   required
+                                   placeholder="General">
+                        </label>
+
+                        <label class="announcement-field">
+                            <span>Priority</span>
+                            <select th:field="*{priority}">
+                                <option value="Normal">Normal</option>
+                                <option value="Important">Important</option>
+                                <option value="Urgent">Urgent</option>
+                            </select>
+                        </label>
+
+                        <label class="announcement-field field-full">
+                            <span>Expiration date <small>(optional, UTC date)</small></span>
+                            <input type="date" th:field="*{expirationDate}">
+                            <small class="field-help">
+                                The announcement remains visible through the end of the selected date.
+                            </small>
+                        </label>
+                    </div>
+
+                    <label class="announcement-checkbox">
+                        <input type="checkbox" th:field="*{published}">
+                        <span>Publish immediately</span>
+                    </label>
+
+                    <div class="announcement-form-actions">
+                        <button class="announcement-button button-primary" type="submit">
+                            Save Announcement
+                        </button>
+                        <a class="announcement-button button-secondary"
+                           th:href="@{/admin/announcements}">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </section>
+
+            <section th:if="${tab == 'edit'}" class="announcement-panel">
+                <div class="announcement-panel-heading">
+                    <div>
+                        <p class="announcements-eyebrow">MANAGE RESIDENT VISIBILITY</p>
+                        <h2>Edit / Publish</h2>
+                        <p>Edit the announcement or change whether residents can see it.</p>
+                    </div>
+                </div>
+
+                <div th:if="${selectedAnnouncement == null}" class="announcement-empty-card">
+                    <strong>No announcement selected</strong>
+                    <span>Create an announcement first, or select one from the directory.</span>
+                    <a class="announcement-button button-primary"
+                       th:href="@{/admin/announcements(tab='create')}">
+                        Create Announcement
+                    </a>
+                </div>
+
+                <div th:if="${selectedAnnouncement != null}">
+                    <form class="announcement-picker"
+                          method="get"
+                          th:action="@{/admin/announcements}">
+                        <input type="hidden" name="tab" value="edit">
+                        <label class="announcement-field">
+                            <span>Choose announcement</span>
+                            <select name="announcementId" onchange="this.form.submit()">
+                                <option th:each="item : ${announcements}"
+                                        th:value="${item.id()}"
+                                        th:selected="${selectedAnnouncement.id() == item.id()}"
+                                        th:text="${item.title() + (item.published() ? ' · Published' : ' · Draft')}">
+                                    Announcement title · Published
+                                </option>
+                            </select>
+                        </label>
+                    </form>
+
+                    <form class="announcement-form"
+                          method="post"
+                          th:action="@{/admin/announcements/save}"
+                          th:object="${announcementForm}">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="announcement-form-grid">
+                            <label class="announcement-field field-full">
+                                <span>Title <b>*</b></span>
+                                <input type="text"
+                                       th:field="*{title}"
+                                       maxlength="255"
+                                       required>
+                            </label>
+
+                            <label class="announcement-field field-full">
+                                <span>Message <b>*</b></span>
+                                <textarea th:field="*{message}"
+                                          rows="6"
+                                          required></textarea>
+                            </label>
+
+                            <label class="announcement-field">
+                                <span>Category <b>*</b></span>
+                                <input type="text"
+                                       th:field="*{category}"
+                                       maxlength="100"
+                                       required>
+                            </label>
+
+                            <label class="announcement-field">
+                                <span>Priority</span>
+                                <select th:field="*{priority}">
+                                    <option value="Normal">Normal</option>
+                                    <option value="Important">Important</option>
+                                    <option value="Urgent">Urgent</option>
+                                </select>
+                            </label>
+
+                            <label class="announcement-field field-full">
+                                <span>Expiration date <small>(optional, UTC date)</small></span>
+                                <input type="date" th:field="*{expirationDate}">
+                                <small class="field-help">
+                                    Leave blank for no expiration date.
+                                </small>
+                            </label>
+                        </div>
+
+                        <label class="announcement-checkbox">
+                            <input type="checkbox" th:field="*{published}">
+                            <span>Published — visible to residents</span>
+                        </label>
+
+                        <div class="announcement-form-actions">
+                            <button class="announcement-button button-primary" type="submit">
+                                Save Changes
+                            </button>
+                        </div>
+
+                        <p class="announcement-form-footnote">
+                            Uncheck Published and save to unpublish. Check it and save to publish again.
+                        </p>
+                    </form>
+                </div>
+            </section>
+
+            <p class="announcements-footer-note">
+                Expiration dates are stored through the end of the selected UTC calendar day.
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

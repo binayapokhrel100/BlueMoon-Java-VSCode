@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Announcements | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+</head>
+<body class="resident-app">
+<div class="resident-layout">
+
+    <div th:replace="~{fragments/resident-sidebar :: sidebar('announcements')}"></div>
+
+    <main class="resident-main">
+        <header class="resident-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/resident}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>Announcements</strong>
+            </div>
+            <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="resident-content announcements-page-content">
+            <section class="announcements-heading">
+                <h1>Announcements</h1>
+                <p>Updates from Blue Moon Management</p>
+            </section>
+
+            <nav class="announcement-filters" aria-label="Filter announcements">
+                <button class="announcement-filter active" type="button" data-filter="all">All</button>
+                <button class="announcement-filter" type="button" data-filter="maintenance">Maintenance</button>
+                <button class="announcement-filter" type="button" data-filter="office notice">Office Notice</button>
+                <button class="announcement-filter" type="button" data-filter="community event">Community Event</button>
+                <button class="announcement-filter" type="button" data-filter="policy update">Policy Update</button>
+            </nav>
+
+            <section class="announcement-list"
+                     aria-label="Published announcements"
+                     th:if="${announcements != null and !#lists.isEmpty(announcements)}">
+                <article class="announcement-card"
+                         th:each="announcement : ${announcements}"
+                         th:attr="data-category=${#strings.toLowerCase(announcement.category)}">
+
+                    <span class="announcement-unread-dot" aria-hidden="true"></span>
+
+                    <div class="announcement-card-content">
+                        <div class="announcement-card-heading">
+                            <h2 th:text="${announcement.title}">Pool Maintenance Scheduled</h2>
+                            <div class="announcement-tags">
+                                <span class="announcement-important"
+                                      th:if="${announcement.priority != null and #strings.equalsIgnoreCase(announcement.priority, 'Important')}">
+                                    Important
+                                </span>
+                                <span class="announcement-category"
+                                      th:text="${announcement.category}">Maintenance</span>
+                            </div>
+                        </div>
+
+                        <p th:text="${announcement.message}">
+                            The community pool will be closed for scheduled maintenance.
+                        </p>
+
+                        <time th:if="${announcement.publishedAt != null}"
+                              th:text="${#temporals.format(announcement.publishedAt, 'MMM d, yyyy')}">
+                            Sep 10, 2026
+                        </time>
+                    </div>
+                </article>
+            </section>
+
+            <section class="announcements-empty"
+                     th:if="${announcements == null or #lists.isEmpty(announcements)}">
+                <span>⚑</span>
+                <h2>No announcements right now</h2>
+                <p>New updates from Blue Moon Management will appear here.</p>
+            </section>
+
+            <p class="announcement-no-filter-results" hidden>
+                No announcements match this category.
+            </p>
+        </div>
+    </main>
+</div>
+
+<script>
+    const filterButtons = document.querySelectorAll(".announcement-filter");
+    const announcementCards = document.querySelectorAll(".announcement-card");
+    const noResultsMessage = document.querySelector(".announcement-no-filter-results");
+
+    filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const selectedFilter = button.dataset.filter;
+
+            filterButtons.forEach((item) => item.classList.remove("active"));
+            button.classList.add("active");
+
+            let visibleCount = 0;
+
+            announcementCards.forEach((card) => {
+                const category = (card.dataset.category || "").toLowerCase();
+                const showCard = selectedFilter === "all" || category === selectedFilter;
+
+                card.hidden = !showCard;
+
+                if (showCard) {
+                    visibleCount += 1;
+                }
+            });
+
+            if (noResultsMessage) {
+                noResultsMessage.hidden = visibleCount !== 0;
+            }
+        });
+    });
+</script>
+</body>
+</html>

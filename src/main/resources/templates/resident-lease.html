@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Lease | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/resident-dashboard.css}">
+</head>
+<body class="resident-app">
+<div class="resident-layout">
+
+    <div th:replace="~{fragments/resident-sidebar :: sidebar('lease')}"></div>
+
+    <main class="resident-main">
+        <header class="resident-topbar">
+            <div class="breadcrumbs">
+                <a th:href="@{/resident}">Blue Moon Apartments</a>
+                <span>›</span>
+                <strong>My Lease</strong>
+            </div>
+            <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
+        </header>
+
+        <div class="resident-content lease-page-content">
+            <section class="lease-page-heading">
+                <div>
+                    <h1>My Lease</h1>
+                    <p>Review your current lease and apartment details.</p>
+                </div>
+            </section>
+
+            <section class="lease-empty-state" th:if="${lease == null}">
+                <span>▧</span>
+                <h2>No active lease found</h2>
+                <p>There is no active lease associated with your account right now.</p>
+            </section>
+
+            <div th:if="${lease != null}">
+                <section class="lease-agreement-banner">
+                    <span class="lease-agreement-icon" aria-hidden="true">▤</span>
+
+                    <div class="lease-agreement-copy">
+                        <h2>Lease Agreement</h2>
+                        <p>
+                            Lease record
+                            <strong th:text="${lease.id}">—</strong>
+                        </p>
+                        <span class="lease-banner-status">
+                            <i aria-hidden="true"></i>
+                            <span th:text="${lease.status}">Active</span>
+                            <span>·</span>
+                            <span>Ends</span>
+                            <span th:text="${lease.endDate}">—</span>
+                        </span>
+                    </div>
+
+                    <button class="lease-print-button"
+                            type="button"
+                            onclick="window.print()">
+                        <span aria-hidden="true">⇩</span>
+                        Print / Save as PDF
+                    </button>
+                </section>
+
+                <section class="lease-details-card lease-summary-card">
+                    <h2>Lease Summary</h2>
+
+                    <div class="lease-summary-details">
+                        <div class="lease-summary-item">
+                            <span>LEASE ID</span>
+                            <strong th:text="${lease.id}">—</strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>TENANT</span>
+                            <strong th:text="${userName}">Resident</strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>UNIT</span>
+                            <strong th:text="${apartment != null ? 'Apt ' + apartment.unitNumber + ' — Blue Moon Apartments' : 'Not assigned'}">
+                                Apt A101 — Blue Moon Apartments
+                            </strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>LEASE START</span>
+                            <strong th:text="${lease.startDate}">—</strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>LEASE END</span>
+                            <strong th:text="${lease.endDate}">—</strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>MONTHLY RENT</span>
+                            <strong th:text="|$${#numbers.formatDecimal(lease.monthlyRent, 1, 2)}|">
+                                $0.00
+                            </strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>SECURITY DEPOSIT</span>
+                            <strong th:text="|$${#numbers.formatDecimal(lease.securityDeposit, 1, 2)}|">
+                                $0.00
+                            </strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>PET POLICY</span>
+                            <strong th:if="${apartment != null and apartment.petsAllowed}">
+                                Pets allowed for this unit; review the signed lease for conditions.
+                            </strong>
+                            <strong th:if="${apartment == null or !apartment.petsAllowed}">
+                                Pets are not listed as allowed for this unit.
+                            </strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>PARKING</span>
+                            <strong th:text="${apartment != null ? apartment.parkingType : 'Not listed'}">
+                                Not listed
+                            </strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>UTILITIES</span>
+                            <strong>Refer to your signed lease</strong>
+                        </div>
+
+                        <div class="lease-summary-item">
+                            <span>STATUS</span>
+                            <strong class="lease-summary-active"
+                                    th:text="${lease.status}">Active</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lease-details-card lease-document-card">
+                    <div class="lease-document-heading">
+                        <h2>Lease Document</h2>
+                        <p>Key topics to review in your signed lease agreement</p>
+                    </div>
+
+                    <div class="lease-term-list">
+                        <article class="lease-term-item">
+                            <h3>1. Rent &amp; Payment Terms</h3>
+                            <p>
+                                Your monthly rent is
+                                <strong th:text="|$${#numbers.formatDecimal(lease.monthlyRent, 1, 2)}|">$0.00</strong>.
+                                Check your signed lease for the payment due date, accepted payment
+                                methods, grace period, and any applicable fees.
+                            </p>
+                        </article>
+
+                        <article class="lease-term-item">
+                            <h3>2. Lease Term</h3>
+                            <p>
+                                Your lease starts on
+                                <strong th:text="${lease.startDate}">—</strong>
+                                and ends on
+                                <strong th:text="${lease.endDate}">—</strong>.
+                                Refer to the signed agreement for renewal and notice requirements.
+                            </p>
+                        </article>
+
+                        <article class="lease-term-item">
+                            <h3>3. Security Deposit</h3>
+                            <p>
+                                The recorded security deposit is
+                                <strong th:text="|$${#numbers.formatDecimal(lease.securityDeposit, 1, 2)}|">$0.00</strong>.
+                                See the signed lease for deposit handling and move-out conditions.
+                            </p>
+                        </article>
+
+                        <article class="lease-term-item">
+                            <h3>4. Maintenance &amp; Repairs</h3>
+                            <p>
+                                Submit repair requests through the
+                                <a th:href="@{/resident/maintenance}">Maintenance page</a>.
+                                Refer to your signed lease for responsibilities, emergency
+                                procedures, and contact instructions.
+                            </p>
+                        </article>
+
+                        <article class="lease-term-item">
+                            <h3>5. Guest &amp; Visitor Policy</h3>
+                            <p>
+                                Review your signed lease or contact the leasing office for the
+                                applicable guest and visitor requirements.
+                            </p>
+                        </article>
+
+                        <article class="lease-term-item">
+                            <h3>6. Termination &amp; Early Exit</h3>
+                            <p>
+                                Refer to your signed lease for notice periods, early termination
+                                conditions, and any applicable fees.
+                            </p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="lease-contact-card">
+                    <span class="lease-contact-icon" aria-hidden="true">ⓘ</span>
+                    <div>
+                        <h2>Questions about your lease?</h2>
+                        <p>
+                            Contact the leasing office for a copy of your signed agreement or
+                            clarification about lease terms.
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

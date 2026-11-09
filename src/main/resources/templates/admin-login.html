@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Login | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body class="admin-auth-page">
+<main class="admin-auth">
+    <a class="admin-moon-mark" th:href="@{/}">☾</a>
+    <h1>Admin Portal</h1>
+    <p class="admin-auth-subtitle">Blue Moon Apartments — Employee Access</p>
+
+    <section class="admin-auth-card">
+        <div class="restricted-heading">
+            <strong>◇ &nbsp; Restricted Access</strong>
+            <span>For authorized employees only</span>
+        </div>
+
+        <p class="auth-error" th:if="${error}" th:text="${error}"></p>
+
+        <form class="admin-auth-form" th:action="@{/admin/login}" method="post">
+            <label for="admin-email">Company Email <span>*</span></label>
+            <input id="admin-email"
+                   name="email"
+                   type="email"
+                   placeholder="yourname@bluemoonapts.com"
+                   th:value="${email}"
+                   required>
+
+            <label for="employee-id">Employee ID <span>*</span></label>
+            <input id="employee-id"
+                   name="employeeId"
+                   type="text"
+                   placeholder="BM-EMP-XXXX"
+                   autocomplete="username"
+                   required>
+
+            <label for="admin-password">Password <span>*</span></label>
+            <input id="admin-password"
+                   name="password"
+                   type="password"
+                   placeholder="Enter your password"
+                   required>
+
+            <button type="submit">Sign In to Admin Portal</button>
+        </form>
+    </section>
+
+    <a class="reset-code-link" th:href="@{/admin/reset}">Have a One-Time Reset Code?</a>
+    <a class="admin-back-link" th:href="@{/}">← Back to portal selection</a>
+</main>
+</body>
+</html>

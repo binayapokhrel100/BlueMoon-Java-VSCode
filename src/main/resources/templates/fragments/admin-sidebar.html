@@ -1,0 +1,155 @@
+<aside class="admin-sidebar"
+       th:fragment="sidebar(activePage)"
+       xmlns:th="http://www.thymeleaf.org">
+
+    <a class="admin-brand"
+       th:if="${#strings.equalsIgnoreCase(session.userRole, 'admin')}"
+       th:href="@{/administrator}">
+        <span class="admin-brand-mark">☾</span>
+        <span>
+            <strong>Blue Moon</strong>
+            <small>MANAGEMENT PORTAL</small>
+        </span>
+    </a>
+
+    <a class="admin-brand"
+       th:unless="${#strings.equalsIgnoreCase(session.userRole, 'admin')}"
+       th:href="@{/admin}">
+        <span class="admin-brand-mark">☾</span>
+        <span>
+            <strong>Blue Moon</strong>
+            <small>MANAGEMENT PORTAL</small>
+        </span>
+    </a>
+
+    <span class="admin-role-badge"
+          th:if="${#strings.equalsIgnoreCase(session.userRole, 'admin')}">
+        ADMINISTRATOR
+    </span>
+
+    <span class="admin-role-badge"
+          th:unless="${#strings.equalsIgnoreCase(session.userRole, 'admin')}">
+        SUPER ADMIN
+    </span>
+
+    <nav class="admin-nav" aria-label="Admin navigation">
+        <p class="admin-nav-heading"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'admin')}">
+            WORKSPACE
+        </p>
+
+        <p class="admin-nav-heading"
+           th:unless="${#strings.equalsIgnoreCase(session.userRole, 'admin')}">
+            MANAGEMENT
+        </p>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'admin')}"
+           th:href="@{/administrator}"
+           th:classappend="${activePage == 'administrator' ? ' active' : ''}">
+            <span>▦</span> Administrator Home
+        </a>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'admin')}"
+           th:href="@{/administrator/residents}"
+           th:classappend="${activePage == 'administrator-residents' ? ' active' : ''}">
+            <span>♧</span> Search Residents
+        </a>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'super_admin')}"
+           th:href="@{/admin}"
+           th:classappend="${activePage == 'overview' ? ' active' : ''}">
+            <span>▦</span> Overview
+        </a>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'super_admin')}"
+           th:href="@{/admin/tenants}"
+           th:classappend="${activePage == 'tenants' ? ' active' : ''}">
+            <span>♧</span> Tenant Management
+        </a>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'super_admin')}"
+           th:href="@{/admin/apartments}"
+           th:classappend="${activePage == 'apartments' ? ' active' : ''}">
+            <span>▤</span> Apartments
+        </a>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'super_admin')}"
+           th:href="@{/admin/payments}"
+           th:classappend="${activePage == 'payments' ? ' active' : ''}">
+            <span>▣</span> Payments
+        </a>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'super_admin')}"
+           th:href="@{/admin/billing/charges}"
+           th:classappend="${activePage == 'billing' ? ' active' : ''}">
+            <span>▤</span> Billing Charges
+        </a>
+
+        <a class="admin-nav-link"
+           th:href="@{/admin/maintenance}"
+           th:classappend="${activePage == 'maintenance' ? ' active' : ''}">
+            <span>⚒</span> Maintenance
+        </a>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'super_admin')}"
+           th:href="@{/admin/administrators(tab='directory')}"
+           th:classappend="${activePage == 'administrator-management' ? ' active' : ''}">
+            <span>♙</span> Admin Management
+        </a>
+
+        <p class="admin-nav-heading">COMMUNICATION</p>
+
+        <a class="admin-nav-link"
+           th:href="@{/admin/announcements}"
+           th:classappend="${activePage == 'announcements' ? ' active' : ''}">
+            <span>⚑</span> Announcements
+        </a>
+
+        <a class="admin-nav-link"
+           th:href="@{/admin/community-news}"
+           th:classappend="${activePage == 'community-news' ? ' active' : ''}">
+            <span>▤</span> Community News
+        </a>
+
+        <p class="admin-nav-heading"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'super_admin')}">
+            ACCOUNT
+        </p>
+
+        <a class="admin-nav-link"
+           th:if="${#strings.equalsIgnoreCase(session.userRole, 'super_admin')}"
+           th:href="@{/admin/account}"
+           th:classappend="${activePage == 'account' ? ' active' : ''}">
+            <span>⚙</span> My Account
+        </a>
+    </nav>
+
+    <div class="admin-sidebar-user">
+        <span class="admin-avatar">BM</span>
+        <span>
+            <strong th:text="${adminName != null
+                ? adminName
+                : 'Blue Moon Administrator'}">
+                Blue Moon Administrator
+            </strong>
+            <small th:if="${#strings.equalsIgnoreCase(session.userRole, 'admin')}">
+                Administrator account
+            </small>
+            <small th:unless="${#strings.equalsIgnoreCase(session.userRole, 'admin')}">
+                Management account
+            </small>
+        </span>
+    </div>
+
+    <a class="admin-signout" th:href="@{/logout}">
+        ⇥ &nbsp; Sign Out
+    </a>
+</aside>
