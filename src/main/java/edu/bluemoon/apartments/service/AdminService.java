@@ -40,6 +40,7 @@ public class AdminService {
         private final AdminMaintenanceDao adminMaintenanceDao;
         private final LeaseMoveOutDao leaseMoveOutDao;
         private final ApartmentDao apartmentDao;
+        private final ResidentAccessCodeService residentAccessCodeService;
         private final ApartmentTransferDao apartmentTransferDao;
         private final LeaseDao leaseDao;
         private final ResidentProfileDao residentProfileDao;
@@ -58,13 +59,15 @@ public class AdminService {
                         ResidentPetDao residentPetDao,
                         DepositSettlementDao depositSettlementDao,
                         LeaseMoveOutDao leaseMoveOutDao,
-                        ApartmentInspectionDao apartmentInspectionDao) {
+                        ApartmentInspectionDao apartmentInspectionDao,
+                        ResidentAccessCodeService residentAccessCodeService) {
                 this.adminResidentDao = adminResidentDao;
                 this.adminMaintenanceDao = adminMaintenanceDao;
                 this.apartmentDao = apartmentDao;
                 this.apartmentTransferDao = apartmentTransferDao;
                 this.leaseDao = leaseDao;
                 this.residentProfileDao = residentProfileDao;
+                this.residentAccessCodeService = residentAccessCodeService;
                 this.residentPetDao = residentPetDao;
                 this.depositSettlementDao = depositSettlementDao;
                 this.leaseMoveOutDao = leaseMoveOutDao;
@@ -414,7 +417,7 @@ public class AdminService {
         }
 
         @Transactional
-        public void addResident(ResidentRegistrationForm form) {
+        public String addResident(ResidentRegistrationForm form, long adminId) {
                 if (form == null) {
                         throw new IllegalArgumentException(
                                         "Resident information is required.");
@@ -438,16 +441,6 @@ public class AdminService {
                 if (form.getApartmentId() == null) {
                         throw new IllegalArgumentException(
                                         "Choose an apartment for the resident.");
-                }
-
-                if (form.getPassword() == null || form.getPassword().length() < 8) {
-                        throw new IllegalArgumentException(
-                                        "The temporary password must be at least 8 characters.");
-                }
-
-                if (form.getPassword().length() > 64) {
-                        throw new IllegalArgumentException(
-                                        "The temporary password must be 64 characters or fewer.");
                 }
 
                 LocalDate today = LocalDate.now();
@@ -511,10 +504,9 @@ public class AdminService {
                                         "This apartment is unavailable until its move-out inspection is approved.");
                 }
 
-                apartmentDao.markOccupied(apartmentId);
-
-                String passwordHash = passwordEncoder.encode(form.getPassword());
                 String normalizedEmail = form.getEmail().trim().toLowerCase(Locale.ROOT);
+                String unusableRandomPassword = java.util.UUID.randomUUID().toString();
+                String passwordHash = passwordEncoder.encode(unusableRandomPassword);
 
                 long residentId = adminResidentDao.createResident(
                                 form.getFirstName().trim(),
@@ -523,6 +515,8 @@ public class AdminService {
                                 passwordHash,
                                 form.getPhone(),
                                 apartmentId);
+
+                apartmentDao.markOccupied(apartmentId);
 
                 residentProfileDao.createForResident(
                                 residentId,
@@ -547,6 +541,15 @@ public class AdminService {
                                         form.getBreed(),
                                         form.getWeightLbs());
                 }
+
+                return residentAccessCodeService.issueActivationCode(residentId, adminId);
+        }
+
+        @Transactional
+        public String issuePasswordResetCode(long residentId, long adminId) {
+                return residentAccessCodeService.issuePasswordResetCode(
+                                residentId,
+                                adminId);
         }
 
         @Transactional

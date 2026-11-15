@@ -264,7 +264,7 @@ public class ResidentPaymentApiController {
         YearMonth currentMonth = YearMonth.from(paymentMonth);
 
         BigDecimal additionalCharges = billingChargeService
-                .chargesForMonth(paymentMonth)
+                .chargesForResidentMonth(paymentMonth, residentId)
                 .stream()
                 .map(charge -> charge.amount())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

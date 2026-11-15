@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Activate Account | Blue Moon Apartments</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+
+<body class="auth-page">
+<main class="resident-login-layout">
+    <section class="auth-visual">
+        <div class="auth-brand">
+            <span class="moon-mark">☾</span>
+            <span>
+                <strong>Blue Moon</strong>
+                <small>Resident Portal</small>
+            </span>
+        </div>
+
+        <div class="auth-intro">
+            <p class="auth-kicker">NEW RESIDENT</p>
+            <h1>Make yourself<br>at home.</h1>
+            <p>
+                Activate your resident account with the one-time code provided
+                by the leasing office.
+            </p>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="resident-auth-content">
+            <a class="auth-back" th:href="@{/login}">← Back to login</a>
+
+            <p class="auth-label">♙ &nbsp; ACCOUNT ACTIVATION</p>
+            <h2>Activate your account</h2>
+            <p class="auth-description">
+                Enter your email, activation code, and a new password.
+            </p>
+
+            <p class="auth-error"
+               th:if="${error}"
+               th:text="${error}"
+               role="alert">
+            </p>
+
+            <form class="auth-form"
+                  th:action="@{/activate-account}"
+                  method="post">
+
+                <label for="email">Email Address <span>*</span></label>
+                <input id="email"
+                       name="email"
+                       type="email"
+                       autocomplete="username"
+                       placeholder="name@example.com"
+                       th:value="${email}"
+                       required>
+
+                <label for="code">One-time activation code <span>*</span></label>
+                <input id="code"
+                       name="code"
+                       type="text"
+                       autocomplete="one-time-code"
+                       placeholder="Enter the code from your leasing office"
+                       required>
+
+                <label for="newPassword">Create password <span>*</span></label>
+                <input id="newPassword"
+                       name="newPassword"
+                       type="password"
+                       minlength="8"
+                       maxlength="64"
+                       autocomplete="new-password"
+                       placeholder="At least 8 characters"
+                       required>
+
+                <label for="confirmPassword">Confirm password <span>*</span></label>
+                <input id="confirmPassword"
+                       name="confirmPassword"
+                       type="password"
+                       minlength="8"
+                       maxlength="64"
+                       autocomplete="new-password"
+                       placeholder="Enter your password again"
+                       required>
+
+                <button type="submit">Activate Account</button>
+            </form>
+
+            <div class="security-note">
+                ◇ Your activation code expires after one use or its expiration time.
+                Contact the leasing office if you need a new code.
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

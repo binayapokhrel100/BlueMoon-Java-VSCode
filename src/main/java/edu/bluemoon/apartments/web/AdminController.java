@@ -175,25 +175,31 @@ public class AdminController {
                         return "redirect:/login";
                 }
 
+                Object sessionUserId = session.getAttribute("userId");
+                if (!(sessionUserId instanceof Number adminId)) {
+                        return "redirect:/login";
+                }
+
                 try {
-                        adminService.addResident(form);
+                        String activationCode = adminService.addResident(
+                                        form,
+                                        adminId.longValue());
 
                         redirectAttributes.addFlashAttribute(
                                         "successMessage",
-                                        "Resident and active lease created successfully.");
+                                        "Resident account created. Give the resident this one-time activation code through a verified channel.");
+                        redirectAttributes.addFlashAttribute(
+                                        "activationCode",
+                                        activationCode);
 
                         return "redirect:/admin/tenants";
 
                 } catch (DataIntegrityViolationException exception) {
-                        exception.printStackTrace(); // Temporary: shows the actual database error in the terminal
-
                         redirectAttributes.addFlashAttribute(
                                         "errorMessage",
                                         "Could not create the resident. Check that the email is new and the apartment is available.");
 
                 } catch (IllegalArgumentException | IllegalStateException exception) {
-                        exception.printStackTrace(); // Temporary diagnostic output
-
                         redirectAttributes.addFlashAttribute(
                                         "errorMessage",
                                         exception.getMessage());
@@ -1326,6 +1332,42 @@ public class AdminController {
                 }
 
                 return "redirect:/admin/apartments?workflow=add";
+        }
+
+        @PostMapping("/admin/tenants/{residentId}/password-reset-code")
+        public String generatePasswordResetCode(
+                        @PathVariable long residentId,
+                        HttpSession session,
+                        RedirectAttributes redirectAttributes) {
+
+                if (!isAdmin(session)) {
+                        return "redirect:/login";
+                }
+
+                Object sessionUserId = session.getAttribute("userId");
+                if (!(sessionUserId instanceof Number adminId)) {
+                        return "redirect:/login";
+                }
+
+                try {
+                        String resetCode = adminService.issuePasswordResetCode(
+                                        residentId,
+                                        adminId.longValue());
+
+                        redirectAttributes.addFlashAttribute(
+                                        "passwordResetCode",
+                                        resetCode);
+                        redirectAttributes.addFlashAttribute(
+                                        "successMessage",
+                                        "A one-time password reset code was generated. Give it to the verified resident.");
+
+                } catch (IllegalArgumentException | IllegalStateException exception) {
+                        redirectAttributes.addFlashAttribute(
+                                        "errorMessage",
+                                        exception.getMessage());
+                }
+
+                return "redirect:/admin/tenants";
         }
 
         @PostMapping("/admin/apartments/{apartmentId}/update")

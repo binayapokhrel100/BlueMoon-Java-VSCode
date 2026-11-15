@@ -2,10 +2,14 @@ package edu.bluemoon.apartments.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import edu.bluemoon.apartments.data.BillingCharge;
 import edu.bluemoon.apartments.data.BillingChargeDao;
+import edu.bluemoon.apartments.data.PetBillingSummary;
+import edu.bluemoon.apartments.data.ResidentPetDao;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,14 +31,60 @@ public class BillingChargeService {
             "amenity");
 
     private final BillingChargeDao billingChargeDao;
+    private final ResidentPetDao residentPetDao;
 
-    public BillingChargeService(BillingChargeDao billingChargeDao) {
+    public BillingChargeService(
+            BillingChargeDao billingChargeDao,
+            ResidentPetDao residentPetDao) {
         this.billingChargeDao = billingChargeDao;
+        this.residentPetDao = residentPetDao;
     }
 
-    public java.util.List<BillingCharge> chargesForMonth(LocalDate month) {
+    public List<BillingCharge> chargesForMonth(LocalDate month) {
         billingChargeDao.ensureDefaultsForMonth(month);
         return billingChargeDao.findForMonth(month);
+    }
+
+    /**
+     * Returns the shared monthly charges plus this resident's pet fees.
+     */
+    public List<BillingCharge> chargesForResidentMonth(
+            LocalDate month,
+            long residentId) {
+        LocalDate billingMonth = month.withDayOfMonth(1);
+
+        List<BillingCharge> charges =
+                new ArrayList<>(chargesForMonth(billingMonth));
+
+        PetBillingSummary petSummary =
+                residentPetDao.billingSummaryForResident(
+                        residentId,
+                        billingMonth);
+
+        BigDecimal deposit = zeroIfNull(petSummary.petDeposit())
+                .multiply(BigDecimal.valueOf(
+                        petSummary.petsApprovedThisMonth()));
+
+        BigDecimal monthlyPetRent = zeroIfNull(
+                        petSummary.monthlyPetRent())
+                .multiply(BigDecimal.valueOf(
+                        petSummary.approvedPetCount()));
+
+        if (deposit.signum() > 0) {
+            charges.add(new BillingCharge(
+                    "pet_deposit",
+                    "Pet deposit",
+                    deposit));
+        }
+
+        if (monthlyPetRent.signum() > 0) {
+            charges.add(new BillingCharge(
+                    "monthly_pet_rent",
+                    "Monthly pet rent",
+                    monthlyPetRent));
+        }
+
+        return List.copyOf(charges);
     }
 
     @Transactional
@@ -42,8 +92,10 @@ public class BillingChargeService {
             LocalDate month,
             String chargeKey,
             BigDecimal amount) {
-        if (chargeKey == null || !ALLOWED_CHARGE_KEYS.contains(chargeKey)) {
-            throw new IllegalArgumentException("That charge could not be found.");
+        if (chargeKey == null
+                || !ALLOWED_CHARGE_KEYS.contains(chargeKey)) {
+            throw new IllegalArgumentException(
+                    "That charge could not be found.");
         }
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) < 0) {
@@ -62,5 +114,9 @@ public class BillingChargeService {
             throw new IllegalStateException(
                     "The charge amount could not be saved.");
         }
+    }
+
+    private BigDecimal zeroIfNull(BigDecimal amount) {
+        return amount == null ? BigDecimal.ZERO : amount;
     }
 }

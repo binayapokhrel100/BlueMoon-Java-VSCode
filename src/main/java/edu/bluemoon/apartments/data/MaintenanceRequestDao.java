@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class MaintenanceRequestDao {
@@ -25,8 +26,9 @@ public class MaintenanceRequestDao {
                 ORDER BY created_at DESC
                 """;
 
-        return jdbcTemplate.query(sql, (rs, rowNum) ->
-                new MaintenanceRequest(
+        return jdbcTemplate.query(
+                sql,
+                (rs, rowNum) -> new MaintenanceRequest(
                         rs.getLong("id"),
                         rs.getString("request_number"),
                         rs.getLong("resident_id"),
@@ -37,13 +39,15 @@ public class MaintenanceRequestDao {
                         rs.getString("urgency"),
                         rs.getString("status"),
                         rs.getString("technician_name"),
-                        rs.getObject("scheduled_start", java.time.LocalDateTime.class),
-                        rs.getObject("scheduled_end", java.time.LocalDateTime.class),
+                        rs.getObject(
+                                "scheduled_start",
+                                java.time.LocalDateTime.class),
+                        rs.getObject(
+                                "scheduled_end",
+                                java.time.LocalDateTime.class),
                         rs.getTimestamp("created_at").toLocalDateTime(),
-                        rs.getTimestamp("updated_at").toLocalDateTime()
-                ),
-                residentId
-        );
+                        rs.getTimestamp("updated_at").toLocalDateTime()),
+                residentId);
     }
 
     public void createForResident(
@@ -51,8 +55,8 @@ public class MaintenanceRequestDao {
             String category,
             String locationDetail,
             String description,
-            String urgency
-    ) {
+            String urgency) {
+
         String requestNumber = "BM-" + UUID.randomUUID()
                 .toString()
                 .substring(0, 8)
@@ -78,13 +82,44 @@ public class MaintenanceRequestDao {
                 locationDetail,
                 description,
                 urgency,
-                residentId
-        );
+                residentId);
 
         if (rowsInserted == 0) {
             throw new IllegalStateException(
-                    "No apartment is assigned to this resident."
-            );
+                    "No apartment is assigned to this resident.");
         }
+    }
+
+    @Transactional
+    public boolean reopenForResident(long residentId, long requestId) {
+        String updateSql = """
+                UPDATE maintenance_requests
+                SET status = 'Submitted',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                  AND resident_id = ?
+                  AND LOWER(status) IN ('completed', 'done', 'resolved')
+                """;
+
+        int rowsUpdated = jdbcTemplate.update(
+                updateSql,
+                requestId,
+                residentId);
+
+        if (rowsUpdated == 0) {
+            return false;
+        }
+
+        String historySql = """
+                INSERT INTO maintenance_updates (
+                    request_id, status, message, created_at
+                )
+                VALUES (?, 'Submitted',
+                        'Resident reopened this maintenance request.',
+                        CURRENT_TIMESTAMP)
+                """;
+
+        jdbcTemplate.update(historySql, requestId);
+        return true;
     }
 }

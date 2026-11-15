@@ -28,7 +28,7 @@ public class AdminAccountController {
         model.addAttribute("adminName", session.getAttribute("userName"));
         model.addAttribute("adminRole", displayRole(session.getAttribute("userRole")));
         model.addAttribute("adminEmail", session.getAttribute("userEmail"));
-        model.addAttribute("employeeId", "BM-EMP-00001");
+        model.addAttribute("employeeId", "BM-EMP-00002");
         model.addAttribute("changePasswordForm", new ChangePasswordForm());
 
         return "admin-account";

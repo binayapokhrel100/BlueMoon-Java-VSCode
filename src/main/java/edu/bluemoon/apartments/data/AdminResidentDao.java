@@ -126,7 +126,7 @@ public class AdminResidentDao {
                     first_name, last_name, email, password_hash, phone,
                     role, is_active, apartment_id, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, 'resident', TRUE, ?, CURRENT_TIMESTAMP)
+                VALUES (?, ?, ?, ?, ?, 'resident', FALSE, ?, CURRENT_TIMESTAMP)
                 """;
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
