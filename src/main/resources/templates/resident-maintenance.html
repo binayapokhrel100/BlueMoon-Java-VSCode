@@ -33,6 +33,18 @@
                     <a class="maintenance-new-button" href="#new-request">＋ New Request</a>
                 </div>
 
+                <div th:if="${successMessage}"
+                     role="status"
+                     style="margin: 16px 0; padding: 12px; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;"
+                     th:text="${successMessage}">
+                </div>
+
+                <div th:if="${errorMessage}"
+                     role="alert"
+                     style="margin: 16px 0; padding: 12px; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;"
+                     th:text="${errorMessage}">
+                </div>
+
                 <section class="maintenance-banner">
                     <span class="maintenance-banner-icon">⚒</span>
                     <div>
@@ -45,20 +57,24 @@
                 <section class="maintenance-request-list">
                     <div class="maintenance-list-heading">
                         <h2>My Requests</h2>
-                        <span
-                            th:text="${maintenanceRequests != null ? #lists.size(maintenanceRequests) + ' total' : '0 total'}">
+                        <span th:text="${maintenanceRequests != null
+                                ? #lists.size(maintenanceRequests) + ' total'
+                                : '0 total'}">
                             0 total
                         </span>
                     </div>
 
-                    <div th:if="${maintenanceRequests != null and !#lists.isEmpty(maintenanceRequests)}">
-                        <article class="maintenance-request-row" th:each="request : ${maintenanceRequests}">
+                    <div th:if="${maintenanceRequests != null
+                            and !#lists.isEmpty(maintenanceRequests)}">
+                        <article class="maintenance-request-row"
+                                 th:each="request : ${maintenanceRequests}">
                             <span class="maintenance-request-icon">⚒</span>
 
                             <div class="maintenance-request-details">
                                 <div class="maintenance-request-title">
                                     <h3 th:text="${request.category}">Plumbing</h3>
-                                    <span class="maintenance-priority" th:text="${request.urgency}">Medium</span>
+                                    <span class="maintenance-priority"
+                                          th:text="${request.urgency}">Medium</span>
                                 </div>
 
                                 <p th:text="${request.description}">
@@ -66,9 +82,10 @@
                                 </p>
 
                                 <small>
-                                    <span th:text="${request.locationDetail != null and !#strings.isEmpty(request.locationDetail)
-                            ? request.locationDetail
-                            : 'Location not specified'}">
+                                    <span th:text="${request.locationDetail != null
+                                            and !#strings.isEmpty(request.locationDetail)
+                                            ? request.locationDetail
+                                            : 'Location not specified'}">
                                         Kitchen
                                     </span>
                                     <span> · </span>
@@ -77,10 +94,14 @@
                             </div>
 
                             <div class="maintenance-request-actions">
-                                <span class="maintenance-status" th:text="${request.status}">Submitted</span>
+                                <span class="maintenance-status"
+                                      th:text="${request.status}">Submitted</span>
 
-                                <form th:if="${request.status == 'Completed'}"
-                                    th:action="@{/resident/maintenance/{id}/reopen(id=${request.id})}" method="post">
+                                <form th:if="${#strings.equalsIgnoreCase(request.status, 'completed')
+                                              or #strings.equalsIgnoreCase(request.status, 'done')
+                                              or #strings.equalsIgnoreCase(request.status, 'resolved')}"
+                                      th:action="@{/resident/maintenance/{requestId}/reopen(requestId=${request.id})}"
+                                      method="post">
                                     <button type="submit" class="maintenance-reopen-button">
                                         Reopen request
                                     </button>
@@ -90,7 +111,8 @@
                     </div>
 
                     <div class="maintenance-empty-state"
-                        th:if="${maintenanceRequests == null or #lists.isEmpty(maintenanceRequests)}">
+                         th:if="${maintenanceRequests == null
+                                 or #lists.isEmpty(maintenanceRequests)}">
                         <span>✓</span>
                         <h3>No maintenance requests yet</h3>
                         <p>
@@ -107,7 +129,9 @@
                         </div>
                     </div>
 
-                    <form class="maintenance-request-form" th:action="@{/resident/maintenance}" method="post">
+                    <form class="maintenance-request-form"
+                          th:action="@{/resident/maintenance}"
+                          method="post">
                         <div class="maintenance-form-grid">
                             <div>
                                 <label for="category">Request type</label>
@@ -134,14 +158,19 @@
 
                             <div class="maintenance-form-full">
                                 <label for="locationDetail">Where is the issue?</label>
-                                <input id="locationDetail" name="locationDetail" type="text"
-                                    placeholder="For example: kitchen or bathroom">
+                                <input id="locationDetail"
+                                       name="locationDetail"
+                                       type="text"
+                                       placeholder="For example: kitchen or bathroom">
                             </div>
 
                             <div class="maintenance-form-full">
                                 <label for="description">Describe the issue</label>
-                                <textarea id="description" name="description" rows="4" required
-                                    placeholder="Please describe what needs attention"></textarea>
+                                <textarea id="description"
+                                          name="description"
+                                          rows="4"
+                                          required
+                                          placeholder="Please describe what needs attention"></textarea>
                             </div>
                         </div>
 

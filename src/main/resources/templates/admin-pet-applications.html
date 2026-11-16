@@ -24,6 +24,7 @@
                 <span>›</span>
                 <strong>Pet Applications</strong>
             </div>
+
             <a class="topbar-signout" th:href="@{/logout}">Sign out</a>
         </header>
 
@@ -32,8 +33,9 @@
                 <div>
                     <p class="pet-eyebrow">TENANT MANAGEMENT</p>
                     <h1>Pet Applications</h1>
-                    <p>Review resident pet applications and the pet fees for each apartment.</p>
+                    <p>Review resident pet applications and apartment pet policies.</p>
                 </div>
+
                 <a class="pet-back-link" th:href="@{/admin/tenants}">
                     ← Tenant Management
                 </a>
@@ -57,6 +59,7 @@
                         <h2>Resident applications</h2>
                         <p>Applications marked Pending need a decision.</p>
                     </div>
+
                     <span class="pet-count"
                           th:text="${petApplications != null
                               ? #lists.size(petApplications) + ' applications'
@@ -66,28 +69,34 @@
                 </div>
 
                 <div class="pet-empty-state"
-                     th:if="${petApplications == null or #lists.isEmpty(petApplications)}">
-                    <span class="pet-empty-icon">♡</span>
+                     th:if="${petApplications == null
+                         or #lists.isEmpty(petApplications)}">
+                    <span class="pet-empty-icon" aria-hidden="true">♡</span>
                     <h3>No pet applications</h3>
                     <p>Resident pet applications will appear here.</p>
                 </div>
 
                 <div class="pet-application-list"
-                     th:if="${petApplications != null and !#lists.isEmpty(petApplications)}">
+                     th:if="${petApplications != null
+                         and !#lists.isEmpty(petApplications)}">
+
                     <article class="pet-application"
-                             th:each="application : ${petApplications}">
+                             th:each="petApp : ${petApplications}">
                         <div class="pet-application-main">
                             <div class="pet-application-title">
                                 <div>
                                     <p class="pet-eyebrow">PET</p>
-                                    <h3 th:text="${application.petName}">Pet name</h3>
+                                    <h3 th:text="${petApp.petName}">Pet name</h3>
                                 </div>
 
                                 <span class="pet-status"
-                                      th:classappend="${application.approvalStatus != null
-                                          ? ' pet-status-' + #strings.toLowerCase(application.approvalStatus)
+                                      th:classappend="${petApp.approvalStatus != null
+                                          ? ' pet-status-' + #strings.toLowerCase(
+                                              petApp.approvalStatus)
                                           : ' pet-status-pending'}"
-                                      th:text="${application.approvalStatus}">
+                                      th:text="${petApp.approvalStatus != null
+                                          ? petApp.approvalStatus
+                                          : 'Pending'}">
                                     Pending
                                 </span>
                             </div>
@@ -95,18 +104,18 @@
                             <div class="pet-information-grid">
                                 <div class="pet-information">
                                     <span>Resident</span>
-                                    <strong th:text="${application.residentName}">
+                                    <strong th:text="${petApp.residentName}">
                                         Resident name
                                     </strong>
-                                    <small th:text="${application.residentEmail}">
+                                    <small th:text="${petApp.residentEmail}">
                                         resident@example.com
                                     </small>
                                 </div>
 
                                 <div class="pet-information">
                                     <span>Apartment</span>
-                                    <strong th:text="${application.unitNumber != null
-                                        ? 'Unit ' + application.unitNumber
+                                    <strong th:text="${petApp.unitNumber != null
+                                        ? 'Unit ' + petApp.unitNumber
                                         : 'Not assigned'}">
                                         Unit
                                     </strong>
@@ -114,16 +123,16 @@
 
                                 <div class="pet-information">
                                     <span>Animal</span>
-                                    <strong th:text="${application.animalType}">
+                                    <strong th:text="${petApp.animalType}">
                                         Cat
                                     </strong>
                                 </div>
 
                                 <div class="pet-information">
                                     <span>Breed</span>
-                                    <strong th:text="${application.breed != null
-                                        and !#strings.isEmpty(application.breed)
-                                        ? application.breed
+                                    <strong th:text="${petApp.breed != null
+                                        and !#strings.isEmpty(petApp.breed)
+                                        ? petApp.breed
                                         : 'Not provided'}">
                                         Not provided
                                     </strong>
@@ -131,8 +140,8 @@
 
                                 <div class="pet-information">
                                     <span>Weight</span>
-                                    <strong th:text="${application.weightLbs != null
-                                        ? application.weightLbs + ' lbs'
+                                    <strong th:text="${petApp.weightLbs != null
+                                        ? petApp.weightLbs + ' lbs'
                                         : 'Not provided'}">
                                         Not provided
                                     </strong>
@@ -142,27 +151,29 @@
                             <div class="pet-fee-summary">
                                 <div>
                                     <span>Pet policy</span>
-                                    <strong th:text="${application.petsAllowed
+                                    <strong th:text="${petApp.petsAllowed
                                         ? 'Pets allowed'
                                         : 'Pets not allowed'}">
                                         Pets allowed
                                     </strong>
                                 </div>
+
                                 <div>
                                     <span>One-time pet deposit</span>
                                     <strong th:text="|$${#numbers.formatDecimal(
-                                        application.petDeposit != null
-                                            ? application.petDeposit
+                                        petApp.petDeposit != null
+                                            ? petApp.petDeposit
                                             : 0,
                                         1, 2)}|">
                                         $0.00
                                     </strong>
                                 </div>
+
                                 <div>
                                     <span>Monthly pet rent</span>
                                     <strong th:text="|$${#numbers.formatDecimal(
-                                        application.monthlyPetRent != null
-                                            ? application.monthlyPetRent
+                                        petApp.monthlyPetRent != null
+                                            ? petApp.monthlyPetRent
                                             : 0,
                                         1, 2)}|">
                                         $0.00
@@ -172,30 +183,38 @@
 
                             <div class="pet-application-actions"
                                  th:if="${#strings.equalsIgnoreCase(
-                                     application.approvalStatus, 'Pending')}">
+                                     petApp.approvalStatus, 'Pending')}">
+
                                 <form th:action="@{/admin/tenants/pets/{petId}/decision(
-                                          petId=${application.petId})}"
+                                          petId=${petApp.id})}"
                                       method="post">
-                                    <input type="hidden" name="decision" value="Approved">
+                                    <input type="hidden"
+                                           name="decision"
+                                           value="Approved">
+
                                     <button class="pet-approve-button"
                                             type="submit"
-                                            th:disabled="${!application.petsAllowed}">
+                                            th:disabled="${!petApp.petsAllowed}">
                                         Approve application
                                     </button>
                                 </form>
 
                                 <form th:action="@{/admin/tenants/pets/{petId}/decision(
-                                          petId=${application.petId})}"
+                                          petId=${petApp.id})}"
                                       method="post">
-                                    <input type="hidden" name="decision" value="Denied">
+                                    <input type="hidden"
+                                           name="decision"
+                                           value="Denied">
+
                                     <button class="pet-deny-button" type="submit">
                                         Deny application
                                     </button>
                                 </form>
 
                                 <small class="pet-policy-warning"
-                                      th:if="${!application.petsAllowed}">
-                                    This apartment does not allow pets, so approval is unavailable.
+                                      th:if="${!petApp.petsAllowed}">
+                                    This apartment does not allow pets, so approval
+                                    is unavailable.
                                 </small>
                             </div>
                         </div>

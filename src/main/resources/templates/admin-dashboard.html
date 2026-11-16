@@ -6,6 +6,7 @@
     <title>Admin Dashboard | Blue Moon Apartments</title>
     <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
 </head>
+
 <body class="admin-app">
 <div class="admin-layout">
 
@@ -65,7 +66,9 @@
                     <article class="admin-stat-card green-accent">
                         <p>Occupied Units</p>
                         <strong th:text="${occupiedUnits}">0</strong>
-                        <small th:text="|${occupancyPercent}% occupancy|">0% occupancy</small>
+                        <small th:text="|${occupancyPercent}% occupancy|">
+                            0% occupancy
+                        </small>
                     </article>
 
                     <article class="admin-stat-card blue-accent">
@@ -103,23 +106,23 @@
                         </div>
                     </div>
 
-                    <div class="occupancy-chart-row">
+                    <div class="occupancy-chart-content">
                         <div class="occupancy-donut"
-                             th:style="|--occupancy-value: ${occupancyPercent}|">
-                            <div class="occupancy-donut-center">
+                             th:style="|--occupancy: ${occupancyPercent}%|">
+                            <div class="occupancy-donut-label">
                                 <strong th:text="|${occupancyPercent}%|">0%</strong>
-                                <small>occupied</small>
+                                <span>occupied</span>
                             </div>
                         </div>
 
                         <div class="chart-legend">
-                            <div>
-                                <span class="legend-dot occupied-dot"></span>
+                            <div class="chart-legend-item">
+                                <span class="chart-legend-dot"></span>
                                 <span>Occupied</span>
                                 <strong th:text="${occupiedUnits}">0</strong>
                             </div>
-                            <div>
-                                <span class="legend-dot vacant-dot"></span>
+                            <div class="chart-legend-item">
+                                <span class="chart-legend-dot vacant"></span>
                                 <span>Vacant</span>
                                 <strong th:text="${vacantUnits}">0</strong>
                             </div>
@@ -127,38 +130,52 @@
                     </div>
                 </article>
 
-                <article class="admin-panel admin-chart-card">
+                <article class="admin-panel admin-chart-card maintenance-status-card">
                     <div class="admin-panel-heading">
                         <div>
                             <h3>Maintenance by Status</h3>
                             <p>Current request distribution</p>
                         </div>
+                        <span class="status-chart-total" data-status-total>
+                            0 requests
+                        </span>
                     </div>
 
                     <div class="status-chart"
                          th:if="${maintenanceByStatus != null
-                             and !maintenanceByStatus.isEmpty()}">
-                        <div class="status-chart-column"
-                             th:each="entry : ${maintenanceByStatus}">
-                            <span class="status-chart-value"
-                                  th:text="${entry.value}">0</span>
-                            <div class="status-chart-track">
-                                <div class="status-chart-bar"
-                                     th:attr="data-count=${entry.value}"></div>
+                                 and !maintenanceByStatus.isEmpty()}">
+                        <div class="status-chart-row"
+                             th:each="entry : ${maintenanceByStatus}"
+                             th:classappend="${#strings.toLowerCase(
+                                 #strings.replace(entry.key, ' ', '-'))}">
+                            <div class="status-chart-row-heading">
+                                <span class="status-chart-label"
+                                      th:text="${entry.key}">
+                                    Submitted
+                                </span>
+                                <strong class="status-chart-value"
+                                        th:text="${entry.value}">0</strong>
                             </div>
-                            <span class="status-chart-label"
-                                  th:text="${entry.key}">Submitted</span>
+
+                            <div class="status-chart-track" role="presentation">
+                                <div class="status-chart-bar"
+                                     th:attr="data-count=${entry.value},
+                                              aria-valuenow=${entry.value}">
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <p class="admin-empty"
                        th:if="${maintenanceByStatus == null
-                           or maintenanceByStatus.isEmpty()}">
+                               or maintenanceByStatus.isEmpty()}">
                         No maintenance requests to chart yet.
                     </p>
                 </article>
             </section>
 
+            <!-- These three cards share a two-column layout.
+                 The resident directory fills the space below maintenance. -->
             <section class="admin-operations-grid">
                 <article class="admin-panel" id="maintenance">
                     <div class="admin-panel-heading">
@@ -171,21 +188,30 @@
 
                     <div class="maintenance-list"
                          th:if="${maintenanceRequests != null
-                             and !#lists.isEmpty(maintenanceRequests)}">
+                                 and !#lists.isEmpty(maintenanceRequests)}">
                         <article class="maintenance-item"
                                  th:each="request : ${maintenanceRequests}">
                             <div class="maintenance-item-top">
                                 <span class="maintenance-category"
-                                      th:text="${request.category}">Plumbing</span>
+                                      th:text="${request.category}">
+                                    Plumbing
+                                </span>
                                 <span class="request-status"
-                                      th:text="${request.status}">Submitted</span>
+                                      th:text="${request.status}">
+                                    Submitted
+                                </span>
                             </div>
+
                             <p class="maintenance-request-number"
-                               th:text="${request.requestNumber}">BM-123456</p>
+                               th:text="${request.requestNumber}">
+                                BM-123456
+                            </p>
+
                             <p class="maintenance-summary"
                                th:text="${request.description}">
                                 Description of the issue.
                             </p>
+
                             <div class="maintenance-meta">
                                 <span>
                                     Unit
@@ -193,7 +219,9 @@
                                 </span>
                                 <span>
                                     Resident
-                                    <strong th:text="${request.residentName}">Resident</strong>
+                                    <strong th:text="${request.residentName}">
+                                        Resident
+                                    </strong>
                                 </span>
                             </div>
                         </article>
@@ -201,7 +229,7 @@
 
                     <p class="admin-empty"
                        th:if="${maintenanceRequests == null
-                           or #lists.isEmpty(maintenanceRequests)}">
+                               or #lists.isEmpty(maintenanceRequests)}">
                         No maintenance requests have been submitted.
                     </p>
                 </article>
@@ -216,90 +244,101 @@
                     </div>
 
                     <div class="apartment-list"
-                         th:if="${apartments != null and !#lists.isEmpty(apartments)}">
-                        <div class="apartment-row" th:each="apartment : ${apartments}">
+                         th:if="${apartments != null
+                                 and !#lists.isEmpty(apartments)}">
+                        <div class="apartment-row"
+                             th:each="apartment : ${apartments}">
                             <div>
                                 <strong th:text="|Unit ${apartment.unitNumber}|">
                                     Unit A101
                                 </strong>
                                 <small th:text="${apartment.occupied
-                                    ? 'Currently occupied'
-                                    : 'Available for assignment'}">
+                                                ? 'Currently occupied'
+                                                : 'Available for assignment'}">
                                     Available for assignment
                                 </small>
                             </div>
                             <span class="unit-status"
                                   th:classappend="${apartment.occupied
-                                      ? ' unit-occupied'
-                                      : ' unit-available'}"
+                                                   ? ' unit-occupied'
+                                                   : ' unit-available'}"
                                   th:text="${apartment.occupied
-                                      ? 'Occupied'
-                                      : 'Available'}">
+                                            ? 'Occupied'
+                                            : 'Available'}">
                                 Available
                             </span>
                         </div>
                     </div>
 
                     <p class="admin-empty"
-                       th:if="${apartments == null or #lists.isEmpty(apartments)}">
+                       th:if="${apartments == null
+                               or #lists.isEmpty(apartments)}">
                         No apartment records are available.
                     </p>
                 </article>
-            </section>
 
-            <section class="admin-panel residents-panel" id="residents">
-                <div class="admin-panel-heading">
-                    <div>
-                        <h3>Resident Directory</h3>
-                        <p>Resident accounts and apartment assignments</p>
+                <article class="admin-panel residents-panel" id="residents">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <h3>Resident Directory</h3>
+                            <p>Resident accounts and apartment assignments</p>
+                        </div>
                     </div>
-                </div>
 
-                <div class="admin-table-wrap"
-                     th:if="${residents != null and !#lists.isEmpty(residents)}">
-                    <table class="admin-table">
-                        <thead>
-                        <tr>
-                            <th>Resident</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <th>Apartment</th>
-                            <th>Account</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="resident : ${residents}">
-                            <td>
-                                <strong th:text="|${resident.firstName} ${resident.lastName}|">
-                                    Demo Resident
-                                </strong>
-                            </td>
-                            <td th:text="${resident.email}">resident@example.com</td>
-                            <td th:text="${resident.phone != null ? resident.phone : '—'}">
-                                —
-                            </td>
-                            <td th:text="${resident.unitNumber != null
-                                ? resident.unitNumber : 'Not assigned'}">
-                                A101
-                            </td>
-                            <td>
-                                <span class="account-status"
-                                      th:classappend="${resident.active
-                                          ? ' account-active'
-                                          : ' account-inactive'}"
-                                      th:text="${resident.active ? 'Active' : 'Inactive'}">
-                                    Active
-                                </span>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
+                    <div class="admin-table-wrap"
+                         th:if="${residents != null
+                                 and !#lists.isEmpty(residents)}">
+                        <table class="admin-table">
+                            <thead>
+                            <tr>
+                                <th>Resident</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Apartment</th>
+                                <th>Account</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="resident : ${residents}">
+                                <td>
+                                    <strong th:text="|${resident.firstName} ${resident.lastName}|">
+                                        Demo Resident
+                                    </strong>
+                                </td>
+                                <td th:text="${resident.email}">
+                                    resident@example.com
+                                </td>
+                                <td th:text="${resident.phone != null
+                                              ? resident.phone : '—'}">
+                                    —
+                                </td>
+                                <td th:text="${resident.unitNumber != null
+                                              ? resident.unitNumber
+                                              : 'Not assigned'}">
+                                    A101
+                                </td>
+                                <td>
+                                    <span class="account-status"
+                                          th:classappend="${resident.active
+                                                           ? ' account-active'
+                                                           : ' account-inactive'}"
+                                          th:text="${resident.active
+                                                    ? 'Active'
+                                                    : 'Inactive'}">
+                                        Active
+                                    </span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
-                <p class="admin-empty"
-                   th:if="${residents == null or #lists.isEmpty(residents)}">
-                    No resident accounts were found.
-                </p>
+                    <p class="admin-empty"
+                       th:if="${residents == null
+                               or #lists.isEmpty(residents)}">
+                        No resident accounts were found.
+                    </p>
+                </article>
             </section>
 
             <section class="admin-panel recent-payments-panel" id="payments">
@@ -313,7 +352,7 @@
 
                 <div class="recent-payment-list"
                      th:if="${recentPayments != null
-                         and !#lists.isEmpty(recentPayments)}">
+                             and !#lists.isEmpty(recentPayments)}">
                     <article class="recent-payment-row"
                              th:each="payment : ${recentPayments}">
                         <div class="recent-payment-person">
@@ -324,20 +363,23 @@
                                 Payment method
                             </small>
                             <small th:if="${payment.paidAt != null}"
-                                   th:text="${#temporals.format(payment.paidAt, 'MMM d, yyyy')}">
+                                   th:text="${#temporals.format(
+                                       payment.paidAt,
+                                       'MMM d, yyyy')}">
                                 Nov 7, 2026
                             </small>
                         </div>
 
                         <div class="recent-payment-total">
-                            <strong th:text="|$${#numbers.formatDecimal(payment.amount, 1, 2)}|">
+                            <strong th:text="|$${#numbers.formatDecimal(
+                                          payment.amount, 1, 2)}|">
                                 $0.00
                             </strong>
                             <span class="payment-status"
                                   th:classappend="${#strings.toLowerCase(payment.status)
-                                      == 'confirmed'
-                                      ? ' payment-status-confirmed'
-                                      : ' payment-status-other'}"
+                                                   == 'confirmed'
+                                                   ? ' payment-status-confirmed'
+                                                   : ' payment-status-other'}"
                                   th:text="${payment.status}">
                                 confirmed
                             </span>
@@ -346,7 +388,8 @@
                 </div>
 
                 <p class="admin-empty"
-                   th:if="${recentPayments == null or #lists.isEmpty(recentPayments)}">
+                   th:if="${recentPayments == null
+                           or #lists.isEmpty(recentPayments)}">
                     No payment records are available yet.
                 </p>
             </section>
@@ -356,13 +399,29 @@
 
 <script>
     (() => {
-        const bars = [...document.querySelectorAll(".status-chart-bar")];
-        const max = Math.max(1, ...bars.map(bar => Number(bar.dataset.count)));
-
-        bars.forEach(bar => {
-            const count = Number(bar.dataset.count);
-            bar.style.height = `${Math.max(8, (count / max) * 100)}%`;
+        const rows = [...document.querySelectorAll(".status-chart-row")];
+        const counts = rows.map((row) => {
+            const bar = row.querySelector(".status-chart-bar");
+            return Number(bar?.dataset.count) || 0;
         });
+
+        const maxCount = Math.max(1, ...counts);
+        const total = counts.reduce((sum, count) => sum + count, 0);
+
+        rows.forEach((row, index) => {
+            const bar = row.querySelector(".status-chart-bar");
+
+            if (bar) {
+                bar.style.width = `${(counts[index] / maxCount) * 100}%`;
+            }
+        });
+
+        const totalLabel = document.querySelector("[data-status-total]");
+
+        if (totalLabel) {
+            totalLabel.textContent =
+                `${total} ${total === 1 ? "request" : "requests"}`;
+        }
     })();
 </script>
 </body>

@@ -6,18 +6,25 @@
     <title>Resident Login | Blue Moon Apartments</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
 </head>
+
 <body class="auth-page">
 <main class="resident-login-layout">
     <section class="auth-visual">
         <div class="auth-brand">
             <span class="moon-mark">☾</span>
-            <span><strong>Blue Moon</strong><small>Resident Portal</small></span>
+            <span>
+                <strong>Blue Moon</strong>
+                <small>Resident Portal</small>
+            </span>
         </div>
 
         <div class="auth-intro">
             <p class="auth-kicker">RESIDENT LOGIN</p>
             <h1>Your home,<br>at your fingertips.</h1>
-            <p>Pay rent, submit maintenance requests, and stay informed about your community — all from one place.</p>
+            <p>
+                Pay rent, submit maintenance requests, and stay informed about
+                your community — all from one place.
+            </p>
 
             <div class="auth-features">
                 <span>🏠 &nbsp;Rent Payments</span>
@@ -31,13 +38,27 @@
     <section class="auth-panel">
         <div class="resident-auth-content">
             <a class="auth-back" th:href="@{/}">← Back</a>
+
             <p class="auth-label">♙ &nbsp; RESIDENT LOGIN</p>
             <h2>Welcome back</h2>
-            <p class="auth-description">Sign in to your Blue Moon resident account</p>
+            <p class="auth-description">
+                Sign in to your Blue Moon resident account
+            </p>
 
-            <p class="auth-error" th:if="${error}" th:text="${error}"></p>
+            <p class="auth-success"
+               th:if="${successMessage}"
+               th:text="${successMessage}"
+               role="status"></p>
 
-            <form class="auth-form" th:action="@{/login}" method="post">
+            <p class="auth-error"
+               th:if="${error}"
+               th:text="${error}"
+               role="alert"></p>
+
+            <form class="auth-form"
+                  th:action="@{/login}"
+                  method="post">
+
                 <label for="email">Email Address <span>*</span></label>
                 <input id="email"
                        name="email"
@@ -56,17 +77,25 @@
                        required>
 
                 <label class="remember-option">
-                    <input type="checkbox" disabled>
-                    <span>Remember me (coming soon)</span>
+                    <input type="checkbox"
+                           name="rememberMe"
+                           value="true">
+                    <span>Remember me for 30 days</span>
                 </label>
 
                 <button type="submit">Sign In</button>
             </form>
 
-            <a class="auth-text-link" th:href="@{/forgot-password}">Forgot password?</a>
+            <a class="auth-text-link" th:href="@{/forgot-password}">
+                Forgot password?
+            </a>
 
-            <div class="auth-divider"><span>New resident?</span></div>
-            <a class="auth-text-link activate-link" th:href="@{/activate-account}">
+            <div class="auth-divider">
+                <span>New resident?</span>
+            </div>
+
+            <a class="auth-text-link activate-link"
+               th:href="@{/activate-account}">
                 Activate your account
             </a>
 

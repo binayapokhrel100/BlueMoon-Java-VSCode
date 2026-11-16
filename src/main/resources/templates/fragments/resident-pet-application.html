@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="petApplication(apartment)"
+         class="pet-application-section">
+
+    <p class="pet-feedback pet-feedback-error"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}"
+       role="alert">
+        Pet application error.
+    </p>
+
+    <p class="pet-feedback pet-feedback-success"
+       th:if="${successMessage}"
+       th:text="${successMessage}"
+       role="status">
+        Pet application submitted.
+    </p>
+
+    <form th:if="${apartment != null and apartment.petsAllowed}"
+          th:action="@{/resident/pets}"
+          method="post"
+          class="pet-application-form">
+
+        <div class="pet-form-heading">
+            <h3>Request pet approval</h3>
+            <p>
+                Submit your pet information for review. Pet rent and any deposit
+                will be handled according to your apartment's pet terms.
+            </p>
+        </div>
+
+        <div class="pet-form-grid">
+            <div class="pet-form-field">
+                <label for="petName">Pet name <span aria-hidden="true">*</span></label>
+                <input id="petName"
+                       name="petName"
+                       type="text"
+                       maxlength="100"
+                       autocomplete="off"
+                       placeholder="For example, Lucy"
+                       required>
+            </div>
+
+            <div class="pet-form-field">
+                <label for="animalType">Animal type <span aria-hidden="true">*</span></label>
+                <input id="animalType"
+                       name="animalType"
+                       type="text"
+                       maxlength="50"
+                       placeholder="Cat, dog, etc."
+                       required>
+            </div>
+
+            <div class="pet-form-field">
+                <label for="breed">Breed</label>
+                <input id="breed"
+                       name="breed"
+                       type="text"
+                       maxlength="100"
+                       placeholder="Enter breed">
+            </div>
+
+            <div class="pet-form-field">
+                <label for="weightLbs">Weight in pounds</label>
+                <input id="weightLbs"
+                       name="weightLbs"
+                       type="number"
+                       min="0.01"
+                       max="999.99"
+                       step="0.01"
+                       placeholder="For example, 5.5">
+            </div>
+        </div>
+
+        <button class="pet-submit-button" type="submit">
+            Submit pet application
+        </button>
+    </form>
+
+    <p class="pet-policy-message" th:if="${apartment == null}">
+        An assigned apartment is required before you can submit a pet request.
+    </p>
+
+    <p class="pet-policy-message"
+       th:if="${apartment != null and !apartment.petsAllowed}">
+        Pets are not allowed in your apartment.
+    </p>
+</section>
+
+</body>
+</html>

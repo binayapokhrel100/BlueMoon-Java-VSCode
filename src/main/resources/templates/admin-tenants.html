@@ -5,7 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tenant Management | Blue Moon Apartments</title>
+
     <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-activation.css(v=3)}">
 </head>
 
 <body class="admin-app">
@@ -20,6 +22,7 @@
                     <span>›</span>
                     <strong>Tenant Management</strong>
                 </div>
+
                 <a class="admin-topbar-signout" th:href="@{/logout}">Sign out</a>
             </header>
 
@@ -32,40 +35,169 @@
                 <div class="admin-alert error" th:if="${errorMessage != null}" th:text="${errorMessage}" role="alert">
                 </div>
 
+                <section class="admin-alert success activation-code-alert" th:if="${activationCode != null}"
+                    role="status" aria-live="polite">
+                    <strong>Resident activation code</strong>
+                    <p>
+                        Give this one-time code to the resident through a verified channel.
+                        It expires after 30 minutes and can only be used once.
+                    </p>
+                    <code class="activation-code-value" th:text="${activationCode}">ACTIVATION-CODE</code>
+                    <p class="activation-code-warning">
+                        This code is shown only once. Do not send it in a public message.
+                    </p>
+                </section>
+
+                <section class="admin-alert success activation-code-alert" th:if="${passwordResetCode != null}"
+                    role="status" aria-live="polite">
+                    <strong>Password reset code</strong>
+                    <p>
+                        Give this one-time code to the resident through a verified channel.
+                        It expires after 15 minutes and can only be used once.
+                    </p>
+                    <code class="activation-code-value" th:text="${passwordResetCode}">RESET-CODE</code>
+                    <p class="activation-code-warning">
+                        This code is shown only once. Do not send it in a public message.
+                    </p>
+                </section>
+
                 <section class="tenant-page-heading">
                     <div>
                         <p class="admin-eyebrow">PROPERTY MANAGEMENT</p>
                         <h1>Tenant Management</h1>
-                        <p>Manage resident information, lease details, and apartment assignments.</p>
+                        <p>
+                            Manage resident information, lease details, and apartment assignments.
+                        </p>
                     </div>
                 </section>
 
-                <section class="tenant-workflow">
-                    <label for="tenantWorkflow">Select Tenant Workflow</label>
-                    <select id="tenantWorkflow" name="tenantWorkflow" th:data-directory-url="@{/admin/tenants}"
-                        th:data-add-url="@{/admin/tenants/add}" th:data-move-out-url="@{/admin/tenants/move-out}"
-                        th:data-archive-url="@{/admin/tenants/archive}" th:data-renewal-url="@{/admin/tenants/renewal}"
-                        th:data-transfer-url="@{/admin/tenants/transfer}"
-                        th:data-inspection-url="@{/admin/tenants/inspection}"
-                        th:data-settlement-url="@{/admin/tenants/deposit-settlement}"
-                        th:data-history-url="@{/admin/tenants/history}">
+                <div class="tenant-workflow-layout">
 
-                        <option value="directory" selected>Resident Directory</option>
-                        <option value="add">Add Resident</option>
-                        <option value="edit">Edit Resident / Assignment</option>
-                        <option value="lease">Lease &amp; Move-Out</option>
-                        <option value="archive">Remove / Archive Tenant</option>
-                        <option value="renewal">Lease Renewal</option>
-                        <option value="transfer">Apartment Transfer</option>
-                        <option value="inspection">Move-Out Inspection</option>
-                        <option value="deposit-settlement">Security Deposit Settlement</option>
-                        <option value="tenant-history">Tenant History</option>
-                    </select>
+                    <section class="tenant-workflow">
+                        <div class="tenant-workflow-heading">
+                            <span class="tenant-workflow-icon" aria-hidden="true">⌂</span>
+                            <div>
+                                <p class="tenant-workflow-eyebrow">RESIDENT OPERATIONS</p>
+                                <h2>Select Tenant Workflow</h2>
+                                <p>Choose a task or use a shortcut to manage resident records.</p>
+                            </div>
+                        </div>
 
-                    <small class="tenant-workflow-help">
-                        Choose a workflow, or edit a resident from the directory below.
-                    </small>
-                </section>
+                        <label for="tenantWorkflow">Choose a workflow</label>
+
+                        <select id="tenantWorkflow" name="tenantWorkflow" th:data-directory-url="@{/admin/tenants}"
+                            th:data-add-url="@{/admin/tenants/add}" th:data-move-out-url="@{/admin/tenants/move-out}"
+                            th:data-archive-url="@{/admin/tenants/archive}"
+                            th:data-renewal-url="@{/admin/tenants/renewal}"
+                            th:data-transfer-url="@{/admin/tenants/transfer}"
+                            th:data-inspection-url="@{/admin/tenants/inspection}"
+                            th:data-settlement-url="@{/admin/tenants/deposit-settlement}"
+                            th:data-history-url="@{/admin/tenants/history}">
+
+                            <option value="directory" selected>Resident Directory</option>
+                            <option value="add">Add Resident</option>
+                            <option value="edit">Edit Resident / Assignment</option>
+                            <option value="lease">Lease &amp; Move-Out</option>
+                            <option value="archive">Remove / Archive Tenant</option>
+                            <option value="renewal">Lease Renewal</option>
+                            <option value="transfer">Apartment Transfer</option>
+                            <option value="inspection">Move-Out Inspection</option>
+                            <option value="deposit-settlement">Security Deposit Settlement</option>
+                            <option value="tenant-history">Tenant History</option>
+                        </select>
+
+                        <div class="tenant-workflow-shortcuts">
+                            <a th:href="@{/admin/tenants/add}">
+                                <span class="tenant-shortcut-icon" aria-hidden="true">＋</span>
+                                <span>
+                                    <strong>Add resident</strong>
+                                    <small>Create a resident account</small>
+                                </span>
+                                <span class="tenant-shortcut-arrow" aria-hidden="true">→</span>
+                            </a>
+
+                            <a href="#residents">
+                                <span class="tenant-shortcut-icon" aria-hidden="true">▤</span>
+                                <span>
+                                    <strong>Resident directory</strong>
+                                    <small>Find and edit residents</small>
+                                </span>
+                                <span class="tenant-shortcut-arrow" aria-hidden="true">→</span>
+                            </a>
+
+                            <a th:href="@{/admin/tenants/move-out}">
+                                <span class="tenant-shortcut-icon" aria-hidden="true">↗</span>
+                                <span>
+                                    <strong>Lease &amp; move-out</strong>
+                                    <small>Manage resident move-outs</small>
+                                </span>
+                                <span class="tenant-shortcut-arrow" aria-hidden="true">→</span>
+                            </a>
+
+                            <a th:href="@{/admin/tenants/renewal}">
+                                <span class="tenant-shortcut-icon" aria-hidden="true">↻</span>
+                                <span>
+                                    <strong>Lease renewal</strong>
+                                    <small>Review upcoming renewals</small>
+                                </span>
+                                <span class="tenant-shortcut-arrow" aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </section>
+
+                    <aside class="tenant-pet-ops-card">
+                        <div class="tenant-pet-ops-top">
+                            <span class="tenant-pet-ops-icon" aria-hidden="true">♡</span>
+                            <span class="tenant-pet-ops-label">PET OPERATIONS</span>
+                        </div>
+
+                        <div class="tenant-pet-ops-heading">
+                            <div>
+                                <h2>Pet applications &amp; policy</h2>
+                                <p>
+                                    Review resident requests and manage pet rules and fees
+                                    for your apartments.
+                                </p>
+                            </div>
+
+                            <div class="tenant-pet-ops-count">
+                                <strong th:text="${apartments != null
+                                ? #lists.size(apartments)
+                                : 0}">0</strong>
+                                <span>apartments</span>
+                            </div>
+                        </div>
+
+                        <div class="tenant-pet-ops-details">
+                            <div>
+                                <span class="tenant-pet-ops-step">01</span>
+                                <span>Set pet allowance</span>
+                            </div>
+
+                            <div>
+                                <span class="tenant-pet-ops-step">02</span>
+                                <span>Set one-time deposit</span>
+                            </div>
+
+                            <div>
+                                <span class="tenant-pet-ops-step">03</span>
+                                <span>Set monthly pet rent</span>
+                            </div>
+                        </div>
+
+                        <div class="tenant-pet-ops-actions">
+                            <a class="tenant-pet-ops-link" th:href="@{/admin/tenants/pets}">
+                                Review pet applications
+                                <span aria-hidden="true">→</span>
+                            </a>
+
+                            <a class="tenant-pet-ops-link tenant-pet-ops-link-secondary" th:href="@{/admin/apartments}">
+                                Manage apartment policies
+                                <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </aside>
+                </div>
 
                 <section class="tenant-stat-grid">
                     <article class="tenant-stat-card">
@@ -91,7 +223,9 @@
                     <div class="admin-panel-heading tenant-directory-heading">
                         <div>
                             <h2>Resident Directory</h2>
-                            <p>Search and filter resident accounts and apartment assignments.</p>
+                            <p>
+                                Search and filter resident accounts and apartment assignments.
+                            </p>
                         </div>
                     </div>
 
@@ -123,7 +257,9 @@
                     </div>
 
                     <div class="tenant-results-caption">
-                        <span id="residentCount" th:text="|Showing ${#lists.size(residents)} resident accounts|">
+                        <span id="residentCount" th:text="|Showing ${residents != null
+                              ? #lists.size(residents)
+                              : 0} resident accounts|">
                             Showing 0 resident accounts
                         </span>
                     </div>
@@ -142,9 +278,12 @@
                             </thead>
 
                             <tbody id="residentTableBody">
-                                <tr class="tenant-row" th:each="resident : ${residents}" th:attr="data-status=${resident.active ? 'active' : 'inactive'},
-                                             data-apartment=${resident.unitNumber != null
-                                                 ? resident.unitNumber : ''}">
+                                <tr class="tenant-row" th:each="resident : ${residents}" th:attr="data-status=${resident.active
+                                ? 'active'
+                                : 'inactive'},
+                                     data-apartment=${resident.unitNumber != null
+                                         ? resident.unitNumber
+                                         : ''}">
                                     <td>
                                         <strong th:text="|${resident.firstName} ${resident.lastName}|">
                                             Resident Name
@@ -156,29 +295,41 @@
                                     </td>
 
                                     <td th:text="${resident.phone != null
-                                        ? resident.phone : '—'}">
+                                ? resident.phone
+                                : '—'}">
                                         —
                                     </td>
 
                                     <td th:text="${resident.unitNumber != null
-                                        ? resident.unitNumber : 'Not assigned'}">
+                                ? resident.unitNumber
+                                : 'Not assigned'}">
                                         Not assigned
                                     </td>
 
                                     <td>
                                         <span class="account-status" th:classappend="${resident.active
-                                                  ? ' account-active'
-                                                  : ' account-inactive'}"
-                                            th:text="${resident.active ? 'Active' : 'Inactive'}">
+                                          ? ' account-active'
+                                          : ' account-inactive'}" th:text="${resident.active
+                                          ? 'Active'
+                                          : 'Inactive'}">
                                             Active
                                         </span>
                                     </td>
 
                                     <td>
-                                        <a class="tenant-edit-link" th:href="@{/admin/tenants/{residentId}/edit(
-                                               residentId=${resident.id})}">
-                                            Edit
-                                        </a>
+                                        <div class="tenant-action-stack">
+                                            <a class="tenant-edit-link" th:href="@{/admin/tenants/{residentId}/edit(
+                                           residentId=${resident.id})}">
+                                                Edit
+                                            </a>
+
+                                            <form th:if="${resident.active}" th:action="@{/admin/tenants/{residentId}/password-reset-code(
+                                              residentId=${resident.id})}" method="post">
+                                                <button class="activation-code-button" type="submit">
+                                                    Generate reset code
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
 
@@ -223,13 +374,13 @@
                         transfer: workflow.dataset.transferUrl,
                         inspection: workflow.dataset.inspectionUrl,
                         "tenant-history": workflow.dataset.historyUrl
-
                     };
 
                     if (workflow.value === "deposit-settlement") {
                         window.location.href = workflow.dataset.settlementUrl;
                         return;
                     }
+
                     if (workflow.value === "edit") {
                         if (directory) {
                             directory.scrollIntoView({ behavior: "smooth" });
@@ -266,9 +417,13 @@
                     const rowStatus = row.dataset.status;
                     const rowApartment = row.dataset.apartment;
 
-                    const matchesSearch = !search || rowText.includes(search);
+                    const matchesSearch =
+                        !search || rowText.includes(search);
+
                     const matchesStatus =
-                        selectedStatus === "all" || rowStatus === selectedStatus;
+                        selectedStatus === "all"
+                        || rowStatus === selectedStatus;
+
                     const matchesApartment =
                         selectedApartment === "all"
                         || rowApartment === selectedApartment;

@@ -1,0 +1,335 @@
+.pet-applications-page {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+}
+
+.pet-page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.pet-page-heading h1 {
+    margin: 0;
+    color: #14294a;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    line-height: 1.15;
+}
+
+.pet-page-heading > div > p:last-child {
+    margin: 8px 0 0;
+    color: #7185a4;
+}
+
+.pet-eyebrow {
+    margin: 0 0 7px;
+    color: #7185a4;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.pet-back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 15px;
+    border: 1px solid #d8e3f1;
+    border-radius: 10px;
+    background: #fff;
+    color: #245b9c;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.pet-back-link:hover {
+    background: #f5f8fc;
+}
+
+.pet-message {
+    margin: 0 0 18px;
+    padding: 13px 16px;
+    border: 1px solid;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.pet-message-success {
+    border-color: #b7e7cf;
+    background: #effbf4;
+    color: #167347;
+}
+
+.pet-message-error {
+    border-color: #f2c7c7;
+    background: #fff4f4;
+    color: #a33333;
+}
+
+.pet-applications-card {
+    overflow: hidden;
+    padding: 24px;
+    border: 1px solid #d7e3f1;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(18, 43, 77, 0.06);
+}
+
+.pet-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e6edf6;
+}
+
+.pet-card-heading h2 {
+    margin: 0;
+    color: #172d50;
+    font-size: 1.25rem;
+}
+
+.pet-card-heading p {
+    margin: 6px 0 0;
+    color: #7185a4;
+    font-size: 0.92rem;
+}
+
+.pet-count {
+    padding: 8px 12px;
+    border: 1px solid #dce7f5;
+    border-radius: 999px;
+    background: #f4f8fd;
+    color: #3c5c83;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pet-application-list {
+    display: grid;
+    gap: 16px;
+    padding-top: 20px;
+}
+
+.pet-application {
+    padding: 20px;
+    border: 1px solid #e0e9f5;
+    border-radius: 16px;
+    background: #fbfcfe;
+}
+
+.pet-application-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.pet-application-title h3 {
+    margin: 0;
+    color: #172d50;
+    font-size: 1.2rem;
+}
+
+.pet-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.pet-status-pending {
+    background: #fff4dc;
+    color: #986000;
+}
+
+.pet-status-approved {
+    background: #e2f7eb;
+    color: #157346;
+}
+
+.pet-status-denied {
+    background: #fde9e9;
+    color: #a33333;
+}
+
+.pet-information-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pet-information {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+    padding: 13px;
+    border: 1px solid #e7edf5;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.pet-information span,
+.pet-fee-summary span {
+    color: #7185a4;
+    font-size: 0.78rem;
+}
+
+.pet-information strong,
+.pet-fee-summary strong {
+    overflow-wrap: anywhere;
+    color: #233a5e;
+    font-size: 0.92rem;
+}
+
+.pet-information small {
+    overflow-wrap: anywhere;
+    color: #8091aa;
+}
+
+.pet-fee-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+    padding: 15px;
+    border: 1px solid #dce8f6;
+    border-radius: 12px;
+    background: #f3f8fe;
+}
+
+.pet-fee-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.pet-application-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.pet-application-actions form {
+    margin: 0;
+}
+
+.pet-approve-button,
+.pet-deny-button {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.pet-approve-button {
+    background: #1d6bc1;
+    color: #fff;
+}
+
+.pet-approve-button:hover:not(:disabled) {
+    background: #16569d;
+}
+
+.pet-approve-button:disabled {
+    background: #c8d2df;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.pet-deny-button {
+    border: 1px solid #f0caca;
+    background: #fff;
+    color: #a33333;
+}
+
+.pet-deny-button:hover {
+    background: #fff4f4;
+}
+
+.pet-policy-warning {
+    flex-basis: 100%;
+    color: #9b5e00;
+    font-size: 0.84rem;
+}
+
+.pet-empty-state {
+    padding: 54px 20px;
+    text-align: center;
+}
+
+.pet-empty-icon {
+    display: inline-grid;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+    border-radius: 50%;
+    background: #edf4ff;
+    color: #3777c8;
+    font-size: 1.6rem;
+}
+
+.pet-empty-state h3 {
+    margin: 14px 0 6px;
+    color: #172d50;
+}
+
+.pet-empty-state p {
+    margin: 0;
+    color: #7185a4;
+}
+
+@media (max-width: 1000px) {
+    .pet-information-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .pet-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pet-applications-card {
+        padding: 16px;
+    }
+
+    .pet-card-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pet-information-grid,
+    .pet-fee-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .pet-application {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 420px) {
+    .pet-information-grid,
+    .pet-fee-summary {
+        grid-template-columns: 1fr;
+    }
+}

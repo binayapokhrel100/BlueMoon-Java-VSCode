@@ -206,10 +206,8 @@
                                     </td>
                                     <td>
                                         <span th:with="unitResidents=${activeResidentsByUnit[apartment.unitNumber()]}"
-                                            th:text="${unitResidents != null and !unitResidents.isEmpty()
-        ? #strings.listJoin(unitResidents.![firstName + ' ' + lastName], ', ')
-        : 'No active residents assigned'}">
-                                            No active residents assigned
+                                            th:text="${unitResidents != null and !unitResidents.isEmpty() ? #strings.listJoin(unitResidents.![firstName + ' ' + lastName], ', ') : '—'}">
+                                            —
                                         </span>
                                     </td>
                                     <td th:text="${apartment.floor() != null
@@ -292,10 +290,11 @@
 
                         <div class="resident-list">
                             <strong>Active residents</strong>
-                            <span th:with="unitResidents=${activeResidentsByUnit[selectedApartment.unitNumber()]}"
-                                th:text="${unitResidents != null and !unitResidents.isEmpty()
-                                  ? unitResidents.![firstName + ' ' + lastName].join(', ')
-                                  : 'No active residents assigned'}">
+                            <span th:with="unitResidents=${selectedApartment != null
+        ? activeResidentsByUnit[selectedApartment.unitNumber()]
+        : null}" th:text="${unitResidents != null and !unitResidents.isEmpty()
+        ? #strings.listJoin(unitResidents.![firstName + ' ' + lastName], ', ')
+        : 'No active residents assigned'}">
                                 No active residents assigned
                             </span>
                         </div>
